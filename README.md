@@ -1,21 +1,26 @@
 # 山地景区助行外骨骼：性能评估与投放决策
 
+> **先读这一段。** 仓库里的物理模型与所有数值都是 B 为了让接口跑通写的**参考实现**，
+> A（建模）一条都没签过。它们被隔离在 `src/reference_impl/`，产物只在 `results/provisional/`，
+> **不得写进论文**。待确认清单见 `docs/pending_decisions.md`（6 个公式形式 + 36 个参数 + 2 类编造数据）。
+> 脚手架（单位、配置机制、地形数据结构、出图、复现、测试）才是 B 的正式交付，与 A 的模型无关。
+
 英文题目：*Performance Evaluation and Deployment Decision of Assistive Exoskeletons in Mountain Scenic Areas*
 
 三人团队 12/02—12/06 建模项目。本仓库同时承载**代码**、**参数主表**、**模型说明书**与**论文**。
 
-代码里不写注释、不写文档字符串（团队约定），所以**本文件第 3 节是全部函数的说明书**。建模公式与推导看 `docs/model_spec.md`，那才是论文级别的说明。
+代码里不写注释、不写文档字符串（团队约定），所以**本文件第 3 节是全部函数的说明书**。建模公式与推导看 `docs/model_spec.md` 与 `docs/pending_decisions.md`。
 
 ---
 
 ## 1. 现在能跑什么
 
 ```bash
-python -m src.run_baseline              # 主流程：results/ 下全部表格与图（约 25 s）
-python -m src.crosscheck                # 积分器交叉验证：RK4 vs scipy 自适应解（约 10 s）
-python -m src.sensitivity               # Morris 全局敏感性（约 60 s，8 参数 × 8 轨迹）
-python -m unittest discover -s tests -v # 31 项物理与数值检验
-python -m pytest -q                     # 同一套测试的 pytest 入口
+python -m src.reference_impl.run_baseline  # 参考实现跑通全链路 → results/provisional/（约 25 s）
+python -m src.reference_impl.crosscheck    # 积分器交叉验证：RK4 vs scipy 自适应解（约 10 s）
+python -m src.reference_impl.sensitivity   # Morris 全局敏感性（约 90 s）
+python -m unittest discover -s tests -v    # 31 项检验（脚手架 12 项 + 参考实现 19 项）
+python -m pytest -q                        # 同一套测试的 pytest 入口
 ```
 
 依赖分层：**主流程**只需 `numpy` + `matplotlib` + `pyyaml`（刻意避开重依赖，换机器零障碍）；
@@ -28,16 +33,19 @@ python -m pytest -q                     # 同一套测试的 pytest 入口
 ```
 config/parameters.yaml     参数主表（唯一事实来源，67 条，含单位/类型/来源/区间）
 config/scenarios.yaml      用户情景、助力模式、扫描网格
-data/terrain_scenarios.csv 四条地形剖面（分段坡度 + 踢面高 + 台阶覆盖率）
-docs/model_spec.md         模型说明书 v0.1（接口冻结 + 方程 + 假设 + 缺口 + 敏感性结论）
+data/terrain_scenarios_synthetic.csv 四条地形剖面（分段坡度 + 踢面高 + 台阶覆盖率）
+docs/pending_decisions.md  待 A 签字清单（6 个公式形式 + 36 个参数 + 2 类编造数据）
+docs/model_spec.md         参考实现的模型说明 v0.1（接口冻结 + 方程 + 假设 + 缺口）
 docs/handoff_day1.md       12/02 交接单
 docs/figures/model_flow.svg 四问关系图（论文 Figure 1）
 paper/main.md              论文骨架（英文，§5–§8 已写出可用的正文）
 paper/references.bib       文献库（10 条，核验状态见 checklist）
 paper/figure_table_plan.md 图表编号与写作进度
-src/                       代码（15 个模块，见第 3 节）
-tests/test_models.py       31 项检验
-results/                   所有输出（tables / figures / logs），可随时重建
+src/                       脚手架（units / config / terrain / io_utils / plotting）+ reference_impl/
+src/reference_impl/        参考实现：物理模型与三个驱动脚本（待 A 签字，见其 README）
+tests/test_scaffold.py     脚手架检验（单位、配置、地形）
+tests/test_reference_impl.py 参考实现检验（能耗、动力学、积分器一致性）
+results/provisional/       参考实现的输出，**占位，不得引用**
 ```
 
 ---
@@ -100,7 +108,7 @@ results/                   所有输出（tables / figures / logs），可随时
 | 对象 | 说明 |
 |---|---|
 | `Segment` | 一个路段：`s_start`、`length`、`slope_deg`、`step_height`、`step_fraction`、`surface`。属性 `s_end`、`grade`、`elevation_gain`、`effective_step_height` |
-| `TerrainProfile.from_csv(profile_id)` | 从 `data/terrain_scenarios.csv` 读某条剖面 |
+| `TerrainProfile.from_csv(profile_id)` | 从 `data/terrain_scenarios_synthetic.csv` 读某条剖面 |
 | `profile.at(s)` | 位置 `s` 处的路段；两端自动钳制 |
 | `profile.elevation_at(s)` | 从起点到 `s` 的累计爬升（解析积分，不靠逐段累加的误差） |
 | `profile.position_of_elevation(h)` | 上式的反函数，剖面爬不到该高程时返回 `None` |
@@ -188,7 +196,7 @@ results/                   所有输出（tables / figures / logs），可随时
 | `q1_model_crosscheck(series)` | ACSM vs Pandolf vs Minetti |
 | `q2_trajectories(results)` | 高程、疲劳、电量三面板共用时间轴 |
 | `q2_battery_sweep(rows)` | 电池质量 vs 时长 / 末态电量 |
-| `_save(fig, name)` | 统一保存到 `results/figures/` |
+| `_save(fig, name)` | 统一保存到 `results/provisional/figures/` |
 
 ### 3.11 `src/crosscheck.py` — 数值验证（需要 scipy）
 
@@ -232,9 +240,19 @@ results/                   所有输出（tables / figures / logs），可随时
 | `q4_cost_preview(cfg, log)` | 经济模块自检（不是正式结论） |
 | `main()` | 串起来：参数导出 → 地形表 → Q1 → Q2 → Q3 → Q4 预览 → summary.json |
 
-### 3.15 `tests/test_models.py`
+### 3.15 `tests/`
 
-31 项，按 `TestUnits / TestConfig / TestTerrain / TestMetabolism / TestDynamics / TestIntegratorCrossCheck` 分组。检验的是**物理与数值性质**而不是实现细节：量纲自洽、单调性、边界退化、上界、步长稳定、同种子复现、极端情形、与 scipy 独立解一致。
+| 文件 | 内容 | 归属 |
+|---|---|---|
+| `test_scaffold.py` | 单位换算、参数加载与 `@引用`、地形连续性与高程反演、Tobler 单调性（12 项） | B |
+| `test_reference_impl.py` | 量纲自洽、功率单调性、边界退化、上界、能量不越界、步长稳定、同种子复现、与 scipy 独立解一致（19 项） | 参考实现 |
+
+检验的是**物理与数值性质**而不是实现细节；A 改模型后，`test_reference_impl.py` 里的断言需同步复核。
+
+### 3.16 `src/reference_impl/`
+
+B 为了让接口跑通自己填的一套物理与决策逻辑，**A 未签字**。包内 `README.md` 说明每个模块的归属与转正流程；
+待确认项见 `docs/pending_decisions.md`。它的存在只保证三件事：管道通、数值稳、接口冻结。
 
 ---
 
@@ -269,8 +287,8 @@ results/                   所有输出（tables / figures / logs），可随时
 | 里程碑 | 状态 | 证据 |
 |---|---|---|
 | 四问输入输出、变量、单位、参数分类明确 | ✅ | `docs/model_spec.md` §1–§3 |
-| 参数主表（给定/文献/假设/决策 四类分栏） | ✅ 67 条 | `config/parameters.yaml` → `results/tables/parameter_master.csv` |
-| 地形分段数据结构与情景配置 | ✅ 4 条剖面 21 段 | `data/terrain_scenarios.csv` |
+| 参数主表（给定/文献/假设/决策 四类分栏） | ✅ 67 条 | `config/parameters.yaml` → `results/provisional/tables/parameter_master.csv` |
+| 地形分段数据结构与情景配置 | ✅ 4 条剖面 21 段 | `data/terrain_scenarios_synthetic.csv` |
 | 统一单位换算 | ✅ | `src/units.py` + 测试 |
 | 随机种子、CSV 导出、绘图模板 | ✅ | `src/io_utils.py`, `src/plotting.py` |
 | 第一问基础能耗公式候选与适用条件 | ✅ 三模型交叉核验 | `docs/model_spec.md` §4 |
@@ -280,15 +298,15 @@ results/                   所有输出（tables / figures / logs），可随时
 | 问题重述、问题分析、假设候选 | ✅ | `paper/main.md` §1–§3 |
 | 图表清单 | ✅ 11 图 11 表 | `paper/figure_table_plan.md` |
 | 文献库 | 🟡 10 条，7 条待核验 | `paper/literature_checklist.csv` |
-| 数值验证：RK4 vs scipy 自适应解 | ✅ 时间差 <0.01 min，高程差 <0.01 m | `results/tables/q2_integrator_crosscheck.csv` |
-| 全局敏感性（Morris 筛选） | ✅ 8 参数排名与 σ | `results/tables/q3_sensitivity_morris.csv` |
+| 数值验证：RK4 vs scipy 自适应解 | ✅ 时间差 <0.01 min，高程差 <0.01 m | `results/provisional/tables/q2_integrator_crosscheck.csv` |
+| 全局敏感性（Morris 筛选） | ✅ 8 参数排名与 σ | `results/provisional/tables/q3_sensitivity_morris.csv` |
 
 ---
 
 ## 7. 12/03 起要接的东西
 
-* A：决定是否引入载荷效率因子 λ_L（开放项 O-1），若引入需重算 Q1 全部图；冻结 Q1 主模型；给 `c_r`（疲劳恢复系数）一个可辩护的取值 —— 它是 `H*` 的第一敏感参数。
-* B：Q2 批量情景（游客/救援 × 4 条剖面 × 电池网格），断电后被动负重切换的回归测试，`c_r` 单因素曲线。
-* C：把 `paper/main.md` 的占位数字替换为冻结版 CSV；补齐 R05–R07、R10 的卷期页码。
+* A：先过 `docs/pending_decisions.md`，按第 5 节的优先级答复（F5 力矩反标定 → F1 台阶 / F6 疲劳恢复 → 参数区间）。**在 A 答复前，B 不再新增物理代码。**
+* B：把 4 条合成地形改名并去掉真实地名；补 `source=constructed` 列；Q4 的优化架子先搭在 `reference_impl` 里，等 A 签字再迁出。
+* C：`paper/main.md` 里的数字全部标了 `[P]`，在 A 签字前不得替换成"正式结果"，也不得引用 `results/provisional/`。
 
 详细交接见 `docs/handoff_day1.md`。

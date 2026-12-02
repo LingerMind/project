@@ -6,7 +6,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from . import control as ctrl
 from . import dynamics
-from .config import Params, load_params
+from ..config import Params, load_params
 
 
 @dataclass

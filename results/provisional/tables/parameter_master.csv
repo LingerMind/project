@@ -17,7 +17,7 @@ pandolf_terrain_eta,eta_t,Pandolf 地面修正系数,1.1,-,assumption,"Pandolf �
 minetti_coeffs,c_M,Minetti 单位距离能量代价多项式系数 (i^5..i^0),"[155.4, -30.4, -43.3, 46.3, 19.5, 3.6]",J/(kg*m),literature,"Minetti et al. (2002), J Appl Physiol 93(3):1039-1046; C(i)=sum(c_k i^k), i=tan(theta)",,,Q1
 step_height_reference,h_ref,参考台阶高度,0.15,m,assumption,"景区石阶常见踢面高度 0.12-0.18 m, 取中值; GB 50096 住宅楼梯踢面上限 0.175 m 作旁证",0.1,0.2,Q1
 step_penalty_coeff,c_s,台阶附加能耗系数,0.3,-,assumption,"台阶使蹬伸做功失去部分弹性回弹, 等同坡度项放大 30%; 无实测, 敏感性 0.10-0.50",0.1,0.5,Q1;Q2
-step_fraction_default,f_s,默认台阶覆盖率(路段内有台阶的比例),0.0,-,assumption,"由 data/terrain_scenarios.csv 分段给定, 此值为缺省; 0 表示纯土路/石面坡道",0.0,1.0,Q1;Q2
+step_fraction_default,f_s,默认台阶覆盖率(路段内有台阶的比例),0.0,-,assumption,"由 data/terrain_scenarios_synthetic.csv 分段给定, 此值为缺省; 0 表示纯土路/石面坡道",0.0,1.0,Q1;Q2
 m_exo_body,m_x,外骨骼本体自重(不含电池),4.5,kg,given,题目参数表: 外骨骼本体自重 4.5 kg,3.5,6.0,Q1;Q2;Q3;Q4
 eta_mech,eta_m,外骨骼机电总效率(电池电能->下肢机械输出),0.62,-,given,"题目参数表: 0.55-0.70, 取中值 0.62 作基准, 区间作敏感性",0.55,0.7,Q1;Q2;Q3;Q4
 p_assist_rated,P_max,额定机械助力功率(双腿合计),200.0,W,assumption,"髋部双电机峰值机械功率 150-250 W; 取 200 W, 与 alpha_grav 联合使代谢下降落在文献 5-15% 区间",100.0,300.0,Q1;Q2;Q3;Q4
@@ -48,7 +48,7 @@ speed_nominal,v_0,基准步速,1.0,m/s,assumption,山道行进基准速度 1.0 m
 tobler_v_max,v_T,Tobler 徒步速度函数的速度尺度,6.0,km/h,literature,"Tobler (1993) 徒步速度函数 v=6*exp(-3.5*|S+0.05|) km/h, S=tan(theta); 用于地形对步速的物理上限约束",5.0,6.5,Q1;Q2;Q4
 tobler_decay,k_T,Tobler 速度衰减系数,3.5,-,literature,同上,3.3,3.7,Q1;Q2;Q4
 speed_floor,v_floor,步速下限(防数值奇异),0.15,m/s,assumption,"极陡段仍可缓慢挪动; 低于此值视为不可通行, 由模型给出警告",0.05,0.3,Q2
-trail_length,S_total,基准山道总长(沿坡面),4000.0,m,assumption,"构造的情景剖面总长, 非实测; 见 data/terrain_scenarios.csv",1500.0,6000.0,Q2;Q3
+trail_length,S_total,基准山道总长(沿坡面),4000.0,m,assumption,"构造的情景剖面总长, 非实测; 见 data/terrain_scenarios_synthetic.csv",1500.0,6000.0,Q2;Q3
 target_elevation,H_target,目标攀登高程(山顶),1023.0,m,assumption,"由 baseline 剖面累加 L*sin(theta)=1023.3 m 得到, 用于 Q3 断电风险判定",400.0,1600.0,Q2;Q3
 torque_limit,tau_lim,下肢关节安全力矩上限,120.0,N*m,given,题目参数表: 下肢关节安全力矩上限 120 N*m,100.0,140.0,Q3;Q4
 knee_torque_coeff,k_tau,膝关节峰值净力矩系数,3.2,(N*m)/(kg*sin_deg),literature,"上台阶时膝伸峰值力矩约 1.4 N*m/kg, tau=k_tau*(M+L)*sin(theta) 反解 k_tau=1.4/sin26=3.2; 区间 2.5-4.5",2.5,4.5,Q3

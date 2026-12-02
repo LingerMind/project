@@ -5,7 +5,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from .config import Params, load_params
+from ..config import Params, load_params
 
 
 @dataclass

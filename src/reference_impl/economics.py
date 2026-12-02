@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, Optional
 
-from .config import Params, load_params
+from ..config import Params, load_params
 
 
 @dataclass

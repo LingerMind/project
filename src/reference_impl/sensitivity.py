@@ -12,10 +12,11 @@ except Exception:
     HAVE_SALIB = False
 
 from . import control
-from .config import Config, Params
+from ..config import Config, Params
 from .dynamics import simulate_climb
-from .io_utils import FIGS, TABLES, RunLog, ensure_dirs, write_csv
-from .terrain import TerrainProfile, repeat_profile
+from ..io_utils import RunLog, set_log_dir, write_csv
+from ..terrain import TerrainProfile, repeat_profile
+from .paths import FIGS, LOGS, TABLES, ensure_dirs
 
 FACTORS = [
     ("kappa_load_transfer", "kappa"),
@@ -139,6 +140,7 @@ def tornado_figure(rows: List[Dict[str, Any]], name: str = "fig_sensitivity_morr
 
 def main() -> None:
     ensure_dirs()
+    set_log_dir(LOGS)
     log = RunLog("sensitivity")
     rows = morris_screening()
     write_csv(rows, TABLES / "q3_sensitivity_morris.csv")

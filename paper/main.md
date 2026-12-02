@@ -2,12 +2,17 @@
 
 <!--
 DRAFT SKELETON v0.1 (2025-12-02)
-Owner: C (paper). Numbers marked [TBD] must be replaced only from frozen CSVs in
-results/tables. Figure/table IDs follow paper/figure_table_plan.md.
+Owner: C (paper). Every number here comes from src/reference_impl and is provisional:
+do not replace anything until A signs docs/pending_decisions.md, then re-run and move
+the outputs out of results/provisional/. Figure/table IDs follow paper/figure_table_plan.md.
 Page budget: 25 pages including abstract, body and references (AI statement excluded).
 -->
 
 **Team control no.:** [TBD]  **Date:** December 2025
+
+> **DRAFT — 所有数值均为占位。** 本文引用的每一个数字都来自 `src/reference_impl/` 的参考实现运行，
+> 其方程形式与 36 个参数尚未经建模负责人确认（清单：`docs/pending_decisions.md`）。在签字前，
+> 这些数字只能说明"管道通了"，不能作为结论；替换流程见 `docs/pending_decisions.md` 第 5 节。
 
 ---
 
@@ -298,7 +303,8 @@ not change the stopping reason (Table 2, §9).
 
 ### 6.4 Results
 
-**Table 2** and **Figure 4** [F4: fig_q2_trajectories.png].
+**Table 2** and **Figure 4** [F4: fig_q2_trajectories.png]. All entries are placeholder
+values from the reference implementation `[P]`.
 
 | Scenario | Battery | Stop reason | Time (min) | Max elevation (m) | Final F | Charge left |
 |---|---|---|---|---|---|---|
@@ -337,6 +343,8 @@ Each indicator is mapped to [0,1] with a documented, monotone transformation bef
 weighting; the three are never summed in their native units.
 
 ### 7.2 Dominant risk under the two scenarios
+
+All entries are placeholder values from the reference implementation `[P]`.
 
 | Scenario | σ1 (energy margin) | R2 indicator | Peak τ_net | Dominant risk |
 |---|---|---|---|---|
@@ -419,7 +427,7 @@ against an independent solver: the same right-hand side was re-integrated with
 `scipy.integrate.solve_ivp` (adaptive RK45, rtol 1e-9), and the fixed-step RK4 with
 bisection events reproduced its stopping time to within **0.002 min (0.12 s)** and its
 maximum elevation to within **0.005 m**, for steps of 0.5, 1 and 2 s on two different
-profiles (`results/tables/q2_integrator_crosscheck.csv`). The reported results are
+profiles (`results/provisional/tables/q2_integrator_crosscheck.csv`). The reported results are
 therefore properties of the model rather than artefacts of the integration scheme.
 
 ### 9.4 Parameter sensitivity
@@ -490,12 +498,12 @@ parameter values and numerical results were produced and checked by the team.
 
 ## Appendix A: Parameter Master Table
 
-Generated from `config/parameters.yaml` → `results/tables/parameter_master.csv`
+Generated from `config/parameters.yaml` → `results/provisional/tables/parameter_master.csv`
 (62 entries with unit, type, source and admissible range).
 
 ## Appendix B: Terrain Profiles
 
-`results/tables/terrain_segments.csv` — four profiles, 21 segments, with cumulative
+`results/provisional/tables/terrain_segments.csv` — four profiles, 21 segments, with cumulative
 elevation gain.
 
 ## Appendix C: Code and Reproduction

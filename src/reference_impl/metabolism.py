@@ -3,8 +3,8 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, Optional
 
-from .config import Params, load_params
-from .units import grade_from_deg, percent_from_deg
+from ..config import Params, load_params
+from ..units import grade_from_deg, percent_from_deg
 
 _DEFAULT_PARAMS: Optional[Params] = None
 

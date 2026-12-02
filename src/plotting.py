@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from .io_utils import FIGS, ensure_dirs
+from .io_utils import FIGS
 
 C_BLUE, C_ORANGE, C_GREEN = "#0072B2", "#E69F00", "#009E73"
 C_RED, C_PURPLE, C_GREY = "#D55E00", "#CC79A7", "#666666"
@@ -36,9 +36,18 @@ plt.rcParams.update({
 })
 
 
+_OUT_DIR: Optional[Path] = None
+
+
+def set_output_dir(path: str | Path) -> None:
+    global _OUT_DIR
+    _OUT_DIR = Path(path)
+
+
 def _save(fig, name: str) -> Path:
-    ensure_dirs()
-    path = FIGS / name
+    out = _OUT_DIR if _OUT_DIR is not None else FIGS
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / name
     fig.savefig(path, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return path

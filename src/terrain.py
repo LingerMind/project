@@ -9,7 +9,7 @@ from typing import Dict, List, Optional
 from .units import grade_from_deg
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_TERRAIN_FILE = ROOT / "data" / "terrain_scenarios.csv"
+DEFAULT_TERRAIN_FILE = ROOT / "data" / "terrain_scenarios_synthetic.csv"
 
 
 @dataclass(frozen=True)

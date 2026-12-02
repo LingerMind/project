@@ -8,8 +8,8 @@ from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 
 from . import metabolism as met
-from .config import Params, load_params
-from .terrain import TerrainProfile, tobler_speed_mps
+from ..config import Params, load_params
+from ..terrain import TerrainProfile, tobler_speed_mps
 
 AssistPolicy = Callable[[float, float, float, float], float]
 

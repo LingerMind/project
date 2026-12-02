@@ -193,7 +193,7 @@ parameters:
     value: 0.0
     unit: "-"
     type: assumption
-    source: "由 data/terrain_scenarios.csv 分段给定, 此值为缺省; 0 表示纯土路/石面坡道"
+    source: "由 data/terrain_scenarios_synthetic.csv 分段给定, 此值为缺省; 0 表示纯土路/石面坡道"
     range: [0.0, 1.0]
     used_in: [Q1, Q2]
 
@@ -503,7 +503,7 @@ parameters:
     value: 4000.0
     unit: m
     type: assumption
-    source: "构造的情景剖面总长, 非实测; 见 data/terrain_scenarios.csv"
+    source: "构造的情景剖面总长, 非实测; 见 data/terrain_scenarios_synthetic.csv"
     range: [1500.0, 6000.0]
     used_in: [Q2, Q3]
 

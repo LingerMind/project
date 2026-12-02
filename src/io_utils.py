@@ -23,6 +23,20 @@ def ensure_dirs() -> None:
         d.mkdir(parents=True, exist_ok=True)
 
 
+_LOG_DIR: Optional[Path] = None
+
+
+def set_log_dir(path: str | Path) -> None:
+    global _LOG_DIR
+    _LOG_DIR = Path(path)
+
+
+def log_dir() -> Path:
+    d = _LOG_DIR or LOGS
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def set_seed(seed: int) -> np.random.Generator:
     np.random.seed(seed)
     return np.random.default_rng(seed)
@@ -75,9 +89,8 @@ def environment() -> Dict[str, str]:
 class RunLog:
 
     def __init__(self, name: str):
-        ensure_dirs()
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.path = LOGS / f"{name}_{stamp}.log"
+        self.path = log_dir() / f"{name}_{stamp}.log"
         self._fh = self.path.open("w", encoding="utf-8")
         self.info(f"run {name} @ {stamp}")
         for k, v in environment().items():

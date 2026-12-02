@@ -1,0 +1,11 @@
+18:56:19 | run sensitivity @ 20261202_185619
+18:56:19 |   python: 3.13.14
+18:56:19 |   numpy: 2.5.5
+18:56:19 |   platform: Windows-11-10.0.22631-SP0
+18:56:19 |   git: 1ed9f5f
+18:56:19 |   timestamp: 2026-12-02T18:56:19
+18:56:19 |   seed: see config/parameters.yaml: random_seed
+18:57:52 | Morris screening written: 16 indices -> tables/q3_sensitivity_morris.csv
+18:57:52 | figure -> fig_sensitivity_morris.png
+18:57:52 |   H_max top-3: c_r (mu*=817.655), beta_F (mu*=144.566), c_s (mu*=142.105)
+18:57:52 |   E_used top-3: alpha_g (mu*=138.022), c_r (mu*=73.942), eta_m (mu*=31.647)

@@ -12,9 +12,9 @@ except Exception:
     HAVE_SCIPY = False
 
 from . import metabolism as met
-from .config import Params, load_params
+from ..config import Params, load_params
 from .dynamics import simulate_climb
-from .terrain import TerrainProfile, tobler_speed_mps
+from ..terrain import TerrainProfile, tobler_speed_mps
 
 
 def climb_rhs_factory(m_body, load_kg, v_cmd, terrain, battery_mass, u_const,
@@ -117,9 +117,12 @@ def compare(terrain_id: str = "baseline", dt: float = 1.0,
 
 
 def main() -> None:
-    from .io_utils import TABLES, RunLog, ensure_dirs, write_csv
+    from ..io_utils import RunLog, set_log_dir, write_csv
+
+    from .paths import LOGS, TABLES, ensure_dirs
 
     ensure_dirs()
+    set_log_dir(LOGS)
     log = RunLog("crosscheck")
     rows = []
     for terrain_id in ("baseline", "steep"):

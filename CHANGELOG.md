@@ -59,6 +59,36 @@
 ### 验证
 - 31 项测试全通过；`run_baseline` / `crosscheck` / `sensitivity` 三个入口输出不变（数值零漂移）。
 
+## [0.2.0-day1] — 2025-12-02（收工前）
+
+### 背景
+B 提出：A 的模型还没建，仓库里却已经有完整物理实现和一堆结果。核对属实 —— 那套方程形式与 36 个参数
+全是 B 为了让接口跑通自己填的，A 一条都没签。若照原样放着，C 会把占位数值写进论文，A 会以为模型已被实现
+从而跳过"模型说明"这一步。按约定改为**隔离降级**。
+
+### 变更
+- 新增 `src/reference_impl/`：`metabolism / dynamics / risks / control / optimization / economics /
+  run_baseline / crosscheck / sensitivity / paths` 整体迁入（`git mv`，保留历史）。
+- `src/` 只留脚手架：`units / config / terrain / io_utils / plotting`。
+- 输出改道：`results/provisional/{tables,figures,logs}`；`io_utils.set_log_dir()` 与
+  `plotting.set_output_dir()` 提供切换点，脚手架本身不再硬编码结果目录。
+- 测试拆分：`tests/test_scaffold.py`（12 项，B 的交付）/ `tests/test_reference_impl.py`（19 项）。
+- 新增 `docs/pending_decisions.md`：6 个公式形式决策（F1–F6）、5 组参数簇、2 类编造数据、36 条参数全表。
+  其中明确标出 **F5 膝力矩 k_τ 是拿 120 N·m 阈值反标定的，属循环论证**。
+- 新增 `src/reference_impl/README.md`、`results/README.md`；README 顶部加横幅；模型说明书与论文加占位声明。
+
+### 执行命令变更
+`python -m src.run_baseline` → `python -m src.reference_impl.run_baseline`（其余两个脚本同理）。
+
+### 验证
+31 项测试通过，pyflakes 清零，数值与迁移前一致（未改任何物理逻辑，只改归属与输出路径）。
+
+### 数据脱敏
+- `data/terrain_scenarios.csv` → `data/terrain_scenarios_synthetic.csv`：文件名标明是构造数据；
+- 删掉"十八盘/南天门/中天门/红门/回马岭"等真实地名（虚构坡度 + 真实地点是最容易被质疑的组合），
+  每段 `note` 统一标"（构造）"；
+- 新增 `data/README.md`：列含义、构造声明、换成实测数据的流程。
+
 ### 已知未决
 - O-1 负重每 kg 的坡度代价可能被 ACSM 系数高估（影响助力净收益 ±10–15%）
 - O-2 缺同款设备同坡度的助力—代谢实测数据（χ、α_g、P_max 的标定依据）

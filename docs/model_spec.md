@@ -1,6 +1,10 @@
 # 模型说明书 v0.1（12/02 接口与参数冻结 V1）
 
-> 维护人：A（建模）。B 只读消费，C 按本文件的符号与公式写正文。
+> **状态：参考实现说明，A 未签字。** 本文件描述的是 `src/reference_impl/` 里**B 自己填的**方程与系数，
+> 用来固定接口、验证数值方法。它**不是**团队最终模型。六个公式形式与 36 个参数待 A 逐条确认，
+> 见 `docs/pending_decisions.md`；对应数值只在 `results/provisional/`。
+
+> 维护人：待 A 接手。当前内容由 B 代写，符号与结构可直接沿用，公式与取值须重签。
 > 任何公式或参数变更必须登记到本文第 8 节，并同步升级 `config/parameters.yaml: meta.version`。
 
 ---
@@ -152,7 +156,7 @@ P_met = P_rest + P_loco·(1 + β_F·F) ,  β_F = 0.45
 * Pandolf (1977)：`P = 1.5W + 2.0(W+L)(L/W)² + η(W+L)(1.5v² + 0.35vG%)`，严格用 m/s 与百分坡度。
 * Minetti (2002)：`C(i) = 155.4i⁵ − 30.4i⁴ − 43.3i³ + 46.3i² + 19.5i + 3.6` J/(kg·m)，`P = C·m_move·v`。
 
-三模型交叉核验结果（`results/tables/q1_model_crosscheck.csv`）：
+三模型交叉核验结果（`results/provisional/tables/q1_model_crosscheck.csv`）：
 
 | θ | 0° | 10° | 20° | 25° | 30° |
 |---|---|---|---|---|---|
@@ -195,7 +199,7 @@ dE/dt = −P_elec/3600        [Wh/s]
 
 **数值方法**：经典 RK4 固定步长 1 s，事件用 40 次二分定位（事件时刻误差 <1e-6 s）；`dt` 稳定性在测试中做 0.5/1/2 s 对比（登顶高程差 <5 m）。
 
-基线结果（`results/tables/q2_climb_summary.csv`，仅骨架版，待 12/03 冻结）：
+基线结果（`results/provisional/tables/q2_climb_summary.csv`，仅骨架版，待 12/03 冻结）：
 
 | 场景 | 电池 | 停止原因 | 时间 | 最大高程 | 末态 F | 剩余电量 |
 |---|---|---|---|---|---|---|

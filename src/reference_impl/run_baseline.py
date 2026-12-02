@@ -4,10 +4,12 @@ from typing import Any, Dict, List
 
 import numpy as np
 
-from . import control, dynamics, economics, metabolism as met, plotting, risks
-from .config import Config
-from .io_utils import RunLog, TABLES, ensure_dirs, write_csv, write_json
-from .terrain import TerrainProfile, available_profiles
+from .. import plotting
+from . import control, dynamics, economics, metabolism as met, risks
+from ..config import Config
+from ..io_utils import RunLog, set_log_dir, write_csv, write_json
+from .paths import FIGS, LOGS, TABLES, ensure_dirs
+from ..terrain import TerrainProfile, available_profiles
 
 
 def q1_sweep(cfg: Config, log: RunLog) -> List[Dict[str, Any]]:
@@ -259,6 +261,8 @@ def q4_cost_preview(cfg: Config, log: RunLog) -> Dict[str, Any]:
 
 def main() -> None:
     ensure_dirs()
+    set_log_dir(LOGS)
+    plotting.set_output_dir(FIGS)
     log = RunLog("baseline")
     cfg = Config()
     log.info(f"parameter version {cfg.version}")
