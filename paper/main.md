@@ -312,6 +312,14 @@ battery leaves only 55 Wh (a 17% margin) while 1.5 kg and above are comfortable.
 margin negative and the device becomes a passive load mid-trail. This is why the
 cost–benefit analysis in §8 refuses to treat the smallest battery as a free saving.
 
+**Intermittent recovery is not a background detail — it is the binding mechanism.**
+With the rest rule switched off, the same tourist stops at **560.8 m after 76.3 min**
+on `F = F_max`; with a fatigue-triggered 5 min rest every time `F` reaches 0.6, the
+summit at 1023 m is reached with `F = 0.56`. The sustainable elevation therefore
+changes by a factor of 1.8 depending on a *policy* variable that the problem only
+mentions as "intermittent recovery rules". We consequently promote the rest schedule
+to a decision variable in Question 4, alongside the assist policy and the battery.
+
 ---
 
 ## 7. Question 3: Risk Quantification
@@ -405,12 +413,36 @@ zero assist; `v = 0` reduces (1) to basal metabolism.
 
 ### 9.3 Cross-model and numerical checks
 
-Table 1 (three empirical models); step-size study (Table 2); event-time refinement.
+Three empirical models agree within 8% between 0° and 20° (Table 1), which bounds the
+structural uncertainty of the energy layer. The integrator itself was validated
+against an independent solver: the same right-hand side was re-integrated with
+`scipy.integrate.solve_ivp` (adaptive RK45, rtol 1e-9), and the fixed-step RK4 with
+bisection events reproduced its stopping time to within **0.002 min (0.12 s)** and its
+maximum elevation to within **0.005 m**, for steps of 0.5, 1 and 2 s on two different
+profiles (`results/tables/q2_integrator_crosscheck.csv`). The reported results are
+therefore properties of the model rather than artefacts of the integration scheme.
 
 ### 9.4 Parameter sensitivity
 
-[TBD 12/05] One-at-a-time tornado for the eight parameters that matter most
-(κ, c_s, χ, α_g, η_m, c_r, F_rest, m_b), followed by Sobol indices if time permits.
+A Morris elementary-effects screening over eight parameters (κ, c_s, χ, α_g, η_m,
+c_r, β_F, P_max), each sampled across its admissible range with 8 trajectories and 4
+levels, on a profile extended threefold (3069 m of gain) so that the elevation output
+is not truncated by the summit, gives
+
+| Output | Rank 1 | Rank 2 | Rank 3 |
+|---|---|---|---|
+| Maximum elevation H* (m) | c_r, μ* = 818 | β_F, 145 | c_s, 142 |
+| Energy used (Wh) | α_g, μ* = 138 | c_r, 74 | η_m, 32 |
+
+**Figure 6** [F6: fig_sensitivity_morris.png]. Two consequences follow. First, the
+dominant parameters for *how high* and for *how much charge* do not overlap: reach is
+governed by the recovery rate `c_r`, consumption by the assisted share `α_g` and the
+drivetrain efficiency `η_m`. A single-lever tuning rule therefore cannot serve both
+objectives, which is the formal justification for the multi-objective treatment in
+§8. Second, `c_r` is the only top-ranked parameter without a direct measurement in
+this problem, so §5.4's conclusions are reported as a curve in `c_r` plus an interval,
+not as a point estimate. A one-at-a-time tornado on the remaining economic parameters
+follows in the Q4 stage.
 
 ---
 

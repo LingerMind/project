@@ -12,11 +12,12 @@
 | F3 | `results/figures/fig_q1_model_crosscheck.png` | ACSM / Pandolf / Minetti 三模型交叉核验 | Q1 | ✅ | 20° 以内互差 <8%，30° 分叉 |
 | F4 | `results/figures/fig_q2_trajectories.png` | 高程、疲劳、电量随时间的演化（两类人群） | Q2 | ✅ | 标注首个停止事件 |
 | F5 | `results/figures/fig_q2_battery_sweep.png` | 电池质量 vs 登顶时长、末态电量 | Q2/Q4 | ✅ | 1 kg 边际、1.5 kg 起充裕 |
-| F6 | `results/figures/fig_q3_risk_profile.png` | 三类风险指标在两类人群下的对比（雷达图或分组柱状） | Q3 | ⬜ | 12/04 出图；数据来自 `q3_risk_baseline.csv` |
-| F7 | `results/figures/fig_q3_monte_carlo.png` | 风险概率分布与参数敏感性（龙卷风图） | Q3 | ⬜ | 12/05 |
-| F8 | `results/figures/fig_q4_pareto.png` | 电池质量—助力策略的 Pareto 前沿，标注联合/分层最优点 | Q4 | ⬜ | 12/05 |
-| F9 | `results/figures/fig_q4_cost_surface.png` | 成本—效益曲面或 BCR 等高线（低/中/高情景） | Q4 | ⬜ | 12/05 |
-| F10 | `docs/figures/model_flow.svg` | 四问模型关系图（Figure 1 候选） | 全局 | ✅ | 论文 §1.3 或 §2 开头 |
+| F6 | `results/figures/fig_sensitivity_morris.png` | Morris 筛选：H* 与耗电量对 8 个参数的 μ* 排名（含置信区间） | Q2/Q3/Q4 | ✅ | 论文 §9.4；剖面延长 3× 避免截断 |
+| F7 | `results/figures/fig_q3_risk_profile.png` | 三类风险指标在两类人群下的对比（雷达图或分组柱状） | Q3 | ⬜ | 12/04 出图；数据来自 `q3_risk_baseline.csv` |
+| F8 | `results/figures/fig_q3_monte_carlo.png` | 风险概率分布（直方图/累积分布） | Q3 | ⬜ | 12/05 |
+| F9 | `results/figures/fig_q4_pareto.png` | 电池质量—助力策略的 Pareto 前沿，标注联合/分层最优点 | Q4 | ⬜ | 12/05 |
+| F10 | `results/figures/fig_q4_cost_surface.png` | 成本—效益曲面或 BCR 等高线（低/中/高情景） | Q4 | ⬜ | 12/05 |
+| F11 | `docs/figures/model_flow.svg` | 四问模型关系图（论文 Figure 1） | 全局 | ✅ | 论文 §1.3 |
 
 ## Tables
 
@@ -29,6 +30,8 @@
 | T5 | ⬜ | Monte Carlo 风险概率与置信区间 | Q3 | ⬜ |
 | T6 | ⬜ | 联合优化 vs 分层优化：目标值、电池规格、策略参数、差距 | Q4 | ⬜ |
 | T7 | ⬜ | 成本情景表（低/中/高）：单次成本、BCR、回收期、投放规模 | Q4 | ⬜ |
+| T10 | `results/tables/q2_integrator_crosscheck.csv` | RK4 与 scipy 自适应解在两种剖面、三种步长下的时间/高程偏差 | Q2/§9.3 | ✅ |
+| T11 | `results/tables/q3_sensitivity_morris.csv` | Morris μ、μ*、σ、置信区间及排名 | §9.4 | ✅ |
 | T8 | `results/tables/parameter_master.csv` | 参数主表（62 条，含单位/类型/来源/区间） | 附录 A | ✅ |
 | T9 | `results/tables/terrain_segments.csv` | 四条地形剖面的分段表与累计高程 | 附录 B | ✅ |
 
@@ -45,7 +48,7 @@
 | 6 Q2 Model | C | 🟡 同上 | |
 | 7 Q3 Risk | C | ⬜ 等 12/04 风险表冻结 | |
 | 8 Q4 Optimisation | C | ⬜ 等 12/05 优化结果 | |
-| 9 Validation | C | 🟡 已有 5 项自动检验，敏感性待补 | |
+| 9 Validation | C | 🟡 已有 7 项自动检验 + 积分器交叉验证 + Morris 筛选，Sobol 待补 | |
 | 10 Evaluation | C | 🟡 初稿 | |
 | References | C | 🟡 10 条已录，7 条待核验 | |
 | AI Statement | C | ⬜ 12/06 | 不计入 25 页 |

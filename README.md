@@ -9,11 +9,15 @@
 ## 现在能跑什么
 
 ```bash
-python -m src.run_baseline          # 生成 results/ 下全部表格与图（约 25 s）
-python -m unittest discover -s tests -v   # 29 项物理与数值检验
+python -m src.run_baseline              # 主流程：results/ 下全部表格与图（约 25 s）
+python -m src.crosscheck                # 积分器交叉验证：RK4 vs scipy 自适应解（约 10 s）
+python -m src.sensitivity               # Morris 全局敏感性（约 60 s，8 参数 × 8 轨迹）
+python -m unittest discover -s tests -v # 31 项物理与数值检验
+python -m pytest -q                     # 同一套测试的 pytest 入口
 ```
 
-依赖：Python ≥ 3.10，`numpy`、`matplotlib`、`pyyaml`。**不需要** scipy / pandas / pytest（刻意只用标准库 + numpy，保证换机器零障碍复现）。
+依赖：Python ≥ 3.10。**主流程**只用 `numpy` + `matplotlib` + `pyyaml`（刻意避开重依赖，换机器零障碍）；
+`scipy`（交叉验证）、`SALib`（敏感性）、`pytest`（测试入口）为可选增强，缺失时对应模块会明确报错、测试自动跳过，不影响主流程。
 
 ---
 
@@ -32,6 +36,8 @@ src/risks.py               Q3 三类风险指标
 src/control.py             Q4 助力策略（constant / slope_threshold / state_aware）
 src/optimization.py        Q4 电池×策略联合与分层优化
 src/economics.py           Q4 成本—效益、BCR、车队规模
+src/crosscheck.py          scipy 自适应积分器对照（数值验证，写入 §9.3）
+src/sensitivity.py         Morris 全局敏感性筛选（写入 §9.4）
 src/plotting.py            论文用图（英文标注、300 dpi、色盲友好）
 src/io_utils.py            随机种子、CSV/JSON 写出、运行日志
 docs/model_spec.md         模型说明书 v0.1（接口冻结 + 方程 + 假设 + 缺口）
@@ -68,6 +74,8 @@ results/                   所有输出（tables / figures / logs），可随时
 | 问题重述、问题分析、假设候选 | ✅ | `paper/main.md` §1–§3 |
 | 图表清单 | ✅ 10 图 9 表 | `paper/figure_table_plan.md` |
 | 文献库 | 🟡 10 条，7 条待核验 | `paper/literature_checklist.csv` |
+| 数值验证：RK4 vs scipy 自适应解 | ✅ 时间差 <0.01 min，高程差 <0.01 m | `results/tables/q2_integrator_crosscheck.csv` |
+| 全局敏感性（Morris 筛选） | ✅ 8 参数排名与 σ | `results/tables/q3_sensitivity_morris.csv` + `fig_sensitivity_morris.png` |
 
 ---
 

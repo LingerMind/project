@@ -209,3 +209,33 @@ def tobler_speed_mps(theta_deg: float, v_t: float = 6.0, k_t: float = 3.5) -> fl
     s = grade_from_deg(theta_deg)
     kmh = v_t * math.exp(-k_t * abs(s + 0.05))
     return kmh / 3.6
+
+
+def repeat_profile(profile: TerrainProfile, times: int = 3, suffix: str = "_x") -> TerrainProfile:
+    """Stack a profile end-to-end ``times`` times.
+
+    Needed because ``H_max`` saturates at the summit of a short trail: a hiker who
+    is still fresh at the top tells us nothing about the sustainable limit.  The
+    extended profile lets the simulation run until fatigue or charge actually binds,
+    which is the quantity Question 2 asks for.
+    """
+    if times < 1:
+        raise ValueError("times must be >= 1")
+    segs = []
+    offset = 0.0
+    for k in range(times):
+        for seg in profile.segments:
+            segs.append(
+                Segment(
+                    seg_id=len(segs) + 1,
+                    s_start=offset + seg.s_start,
+                    length=seg.length,
+                    slope_deg=seg.slope_deg,
+                    step_height=seg.step_height,
+                    step_fraction=seg.step_fraction,
+                    surface=seg.surface,
+                    note=f"{seg.note} (lap {k + 1})",
+                )
+            )
+        offset += profile.total_length
+    return TerrainProfile(segs, f"{profile.profile_id}{suffix}{times}")

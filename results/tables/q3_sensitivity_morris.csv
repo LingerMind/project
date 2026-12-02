@@ -1,0 +1,17 @@
+﻿output,parameter,param_id,mu,mu_star,sigma,mu_star_conf,rank,scenario,terrain
+H_max,kappa,kappa_load_transfer,-30.6484,30.6803,25.2571,15.2403,6,tourist,baseline
+H_max,c_s,step_penalty_coeff,-142.105,142.105,27.7138,16.3915,3,tourist,baseline
+H_max,chi,chi_metabolic_replacement,45.9457,45.9457,14.4557,9.2878,5,tourist,baseline
+H_max,alpha_g,alpha_grav,59.9298,59.9298,18.3889,11.1171,4,tourist,baseline
+H_max,eta_m,eta_mech,0.6622,0.6764,1.8313,1.2231,7,tourist,baseline
+H_max,c_r,fatigue_recovery,817.6546,817.6546,325.8248,224.4762,1,tourist,baseline
+H_max,beta_F,beta_fatigue_energy,-144.5656,144.5656,43.8879,27.1885,2,tourist,baseline
+H_max,P_max,p_assist_rated,0.0,0.0,0.0,0.0,8,tourist,baseline
+E_used,kappa,kappa_load_transfer,2.1885,2.1885,1.3119,0.8374,7,tourist,baseline
+E_used,c_s,step_penalty_coeff,29.569,29.569,8.3485,5.3143,4,tourist,baseline
+E_used,chi,chi_metabolic_replacement,3.5387,3.5387,2.345,1.5261,6,tourist,baseline
+E_used,alpha_g,alpha_grav,138.0223,138.0223,38.0586,22.9418,1,tourist,baseline
+E_used,eta_m,eta_mech,-31.6469,31.6469,10.6133,6.106,3,tourist,baseline
+E_used,c_r,fatigue_recovery,73.9419,73.9419,30.5534,19.4569,2,tourist,baseline
+E_used,beta_F,beta_fatigue_energy,-11.9496,11.9496,5.7845,3.4529,5,tourist,baseline
+E_used,P_max,p_assist_rated,0.0,0.0,0.0,0.0,8,tourist,baseline

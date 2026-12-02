@@ -18,7 +18,13 @@ from src import metabolism as met  # noqa: E402
 from src import units as u  # noqa: E402
 from src.config import Config  # noqa: E402
 from src.dynamics import simulate_climb  # noqa: E402
-from src.terrain import TerrainProfile, tobler_speed_mps  # noqa: E402
+from src.terrain import TerrainProfile, repeat_profile, tobler_speed_mps  # noqa: E402
+
+try:
+    import scipy  # noqa: F401
+    HAVE_SCIPY = True
+except Exception:
+    HAVE_SCIPY = False
 
 
 class TestUnits(unittest.TestCase):
@@ -86,6 +92,12 @@ class TestTerrain(unittest.TestCase):
         for h in (0.0, 100.0, 500.0):
             s = self.terrain.position_of_elevation(h)
             self.assertAlmostEqual(self.terrain.elevation_at(s), h, places=6)
+
+    def test_repeat_profile_stacks_continuously(self):
+        ext = repeat_profile(self.terrain, times=3)
+        self.assertEqual(ext.validate(), [])
+        self.assertAlmostEqual(ext.total_length, 3 * self.terrain.total_length, places=6)
+        self.assertAlmostEqual(ext.total_gain, 3 * self.terrain.total_gain, places=4)
 
     def test_tobler_speed_decreases_with_slope(self):
         speeds = [tobler_speed_mps(t) for t in (0, 10, 20, 30)]
@@ -197,6 +209,19 @@ class TestDynamics(unittest.TestCase):
         coarse = simulate_climb(65, 2, 1.0, self.terrain, battery_mass=2.0, p=self.p, dt=2.0)
         fine = simulate_climb(65, 2, 1.0, self.terrain, battery_mass=2.0, p=self.p, dt=0.5)
         self.assertAlmostEqual(coarse.max_elevation, fine.max_elevation, delta=5.0)
+
+
+@unittest.skipUnless(HAVE_SCIPY, "scipy not installed; cross-check skipped")
+class TestIntegratorCrossCheck(unittest.TestCase):
+    """Our fixed-step RK4 must reproduce an independent adaptive solver."""
+
+    def test_rk4_matches_solve_ivp(self):
+        from src.crosscheck import compare
+
+        row = compare("baseline", dt=1.0)
+        self.assertEqual(row["rk4_reason"], row["scipy_reason"])
+        self.assertLess(row["time_dev_min"], 0.05, row)
+        self.assertLess(row["elev_dev_m"], 1.0, row)
 
 
 if __name__ == "__main__":

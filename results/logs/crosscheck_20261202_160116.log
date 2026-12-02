@@ -1,0 +1,14 @@
+16:01:16 | run crosscheck @ 20261202_160116
+16:01:16 |   python: 3.13.14
+16:01:16 |   numpy: 2.5.5
+16:01:16 |   platform: Windows-11-10.0.22631-SP0
+16:01:16 |   git: 8e8ba03
+16:01:16 |   timestamp: 2026-12-02T16:01:16
+16:01:16 |   seed: see config/parameters.yaml: random_seed
+16:01:16 | baseline dt=2.0s  reason fatigue_limit vs fatigue_limit  dT=0.002 min  dH=0.00 m
+16:01:17 | baseline dt=1.0s  reason fatigue_limit vs fatigue_limit  dT=0.000 min  dH=0.00 m
+16:01:18 | baseline dt=0.5s  reason fatigue_limit vs fatigue_limit  dT=0.001 min  dH=0.00 m
+16:01:19 | steep dt=2.0s  reason fatigue_limit vs fatigue_limit  dT=0.000 min  dH=0.00 m
+16:01:19 | steep dt=1.0s  reason fatigue_limit vs fatigue_limit  dT=0.001 min  dH=0.00 m
+16:01:21 | steep dt=0.5s  reason fatigue_limit vs fatigue_limit  dT=0.000 min  dH=0.00 m
+16:01:21 | -> tables/q2_integrator_crosscheck.csv
