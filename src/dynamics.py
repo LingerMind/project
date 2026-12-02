@@ -1,34 +1,3 @@
-"""Q2 dynamic climb model: fatigue / battery / elevation / distance.
-
-State vector  y = [F, E, H, S]
-    F  normalised fatigue            [-],  F in [0, 1]
-    E  usable battery energy         [Wh]
-    H  climbed elevation             [m]
-    S  distance travelled on trail   [m]
-
-Evolution  (walking phase)
-    dS/dt = v(S, t)                        v = min(v_command, Tobler bound)
-    dH/dt = v * sin(theta(S))
-    dF/dt = c_f * phi(P_met)               phi = (P_met/M)/phi_ref
-    dE/dt = -P_elec / 3600                 [Wh/s]
-
-Evolution  (rest phase)
-    dS/dt = dH/dt = dE/dt = 0
-    dF/dt = -c_r * r_rest * F
-
-Terminal events (whichever comes first)
-    F = F_max        -> "fatigue_limit"
-    E = 0            -> "battery_depleted"   (optionally not terminal, see flag)
-    S = S_total      -> "trail_reached"
-
-After the battery dies the frame and the empty pack are still carried
-(carrying_device stays True, assist_level becomes 0), which is exactly the
-passive-load situation the problem statement asks about.
-
-Numerics: classical RK4 with fixed step and bisection-based event location, so
-event times are accurate to ~1e-6 s while trajectories stay reproducible.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -46,8 +15,6 @@ AssistPolicy = Callable[[float, float, float, float], float]
 
 
 def constant_assist(level: float) -> AssistPolicy:
-    """Assist policy that ignores the state (baseline for Q1/Q2)."""
-
     def policy(theta_deg: float, fatigue: float, soc: float, s: float) -> float:
         return level
 
@@ -55,11 +22,6 @@ def constant_assist(level: float) -> AssistPolicy:
 
 
 def rule_based_assist(trigger_theta: float = 8.0) -> AssistPolicy:
-    """Placeholder rule used on day 1; replaced by the Q4 optimised policy.
-
-    Assist only on real climbs, taper it as the battery empties, and never push
-    a nearly exhausted user harder than 0.8 (torque safety margin).
-    """
     def policy(theta_deg: float, fatigue: float, soc: float, s: float) -> float:
         if theta_deg < trigger_theta:
             return 0.0
@@ -91,7 +53,6 @@ class ClimbResult:
     events: List[Dict[str, Any]] = field(default_factory=list)
     meta: Dict[str, Any] = field(default_factory=dict)
 
-    # -- derived -----------------------------------------------------------
     @property
     def distance(self) -> float:
         return float(self.S[-1])
@@ -102,7 +63,6 @@ class ClimbResult:
 
     @property
     def metabolic_energy_kj(self) -> float:
-        """Trapezoidal integral of metabolic power [kJ]."""
         return float(np.trapezoid(self.P_met, self.t) / 1000.0)
 
     @property
@@ -148,7 +108,6 @@ class ClimbResult:
         return path
 
 
-# --------------------------------------------------------------------------
 def simulate_climb(
     m_body: float,
     load_kg: float,
@@ -169,7 +128,6 @@ def simulate_climb(
     t_max_h: float = 8.0,
     record_every: int = 10,
 ) -> ClimbResult:
-    """Integrate one climb. ``assist_level`` is ignored if a policy is given."""
     p = p or load_params()
     dt = dt if dt is not None else float(p("dt_integration"))
     policy = assist_policy or constant_assist(assist_level)
@@ -183,7 +141,7 @@ def simulate_climb(
     )
     c_f, c_r = float(p("fatigue_accum")), float(p("fatigue_recovery"))
     r_rest = float(p("rest_recovery_efficiency"))
-    cooldown = 60.0  # s, avoids immediate re-triggering after a rest
+    cooldown = 60.0
     total_len = terrain.total_length
 
     t = 0.0
@@ -215,7 +173,7 @@ def simulate_climb(
             model=model, p=p,
         )
         if mode_now == "rest" or battery_dead:
-            bd["P_elec"] = 0.0  # device idle/off: no meaningful draw while stopped
+            bd["P_elec"] = 0.0
         return {
             "t_s": t_now, "S_m": s, "H_m": h, "F": f, "E_wh": e,
             "P_met_w": bd["P_met"], "P_elec_w": bd["P_elec"],
@@ -226,12 +184,11 @@ def simulate_climb(
     def deriv(t_now: float, y_now: np.ndarray, mode_now: str) -> np.ndarray:
         d = diagnostics(t_now, y_now, mode_now)
         if mode_now == "rest":
-            # c_r is per minute, the integrator works in seconds
             return np.array([-c_r * r_rest * max(y_now[0], 0.0) / 60.0, 0.0, 0.0, 0.0])
         phi = met.intensity(m_body, d["P_met_w"], p)
         dE = 0.0 if battery_dead else -d["P_elec_w"] / 3600.0
         return np.array([
-            c_f * phi / 60.0,   # c_f is per minute, t is in seconds
+            c_f * phi / 60.0,
             dE,
             d["v_mps"] * np.sin(np.radians(d["theta_deg"])),
             d["v_mps"],
@@ -263,7 +220,6 @@ def simulate_climb(
         y_next = rk4(t, y, h, mode)
         t_next = t + h
 
-        # --- candidate events inside this step ----------------------------
         cands = []
         if not battery_dead and y[1] > 0 and y_next[1] <= 0:
             cands.append(("battery", locate(lambda z: z[1], t, y, h, mode)))
@@ -306,7 +262,6 @@ def simulate_climb(
                 rest_left = float(rest_policy.get("duration_min", 5.0)) * 60.0
             continue
 
-        # --- no event: advance one step -----------------------------------
         y, t = y_next, t_next
         step_count += 1
         if mode == "rest":

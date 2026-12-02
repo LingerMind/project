@@ -9,7 +9,7 @@
 
 | # | 产物 | 路径 | 验收人 |
 |---|---|---|---|
-| 1 | 参数主表 62 条，四类分栏、单位、来源、区间齐全 | `config/parameters.yaml` + `results/tables/parameter_master.csv` | A 签核 |
+| 1 | 参数主表 67 条，四类分栏、单位、来源、区间齐全 | `config/parameters.yaml` + `results/tables/parameter_master.csv` | A 签核 |
 | 2 | 四问输入输出/状态量/决策变量/单位定义 | `docs/model_spec.md` §1–§3 | A |
 | 3 | 四条地形剖面（分段坡度 + 踢面高 + 台阶覆盖率 + 累计高程） | `data/terrain_scenarios.csv` + `results/tables/terrain_segments.csv` | A/B |
 | 4 | 统一单位换算模块（坡度角↔坡度、代谢↔电功率、Wh↔J） | `src/units.py` | B |

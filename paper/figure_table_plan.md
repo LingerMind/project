@@ -32,7 +32,7 @@
 | T7 | ⬜ | 成本情景表（低/中/高）：单次成本、BCR、回收期、投放规模 | Q4 | ⬜ |
 | T10 | `results/tables/q2_integrator_crosscheck.csv` | RK4 与 scipy 自适应解在两种剖面、三种步长下的时间/高程偏差 | Q2/§9.3 | ✅ |
 | T11 | `results/tables/q3_sensitivity_morris.csv` | Morris μ、μ*、σ、置信区间及排名 | §9.4 | ✅ |
-| T8 | `results/tables/parameter_master.csv` | 参数主表（62 条，含单位/类型/来源/区间） | 附录 A | ✅ |
+| T8 | `results/tables/parameter_master.csv` | 参数主表（67 条，含单位/类型/来源/区间） | 附录 A | ✅ |
 | T9 | `results/tables/terrain_segments.csv` | 四条地形剖面的分段表与累计高程 | 附录 B | ✅ |
 
 ## 写作进度

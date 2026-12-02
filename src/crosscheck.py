@@ -1,22 +1,3 @@
-"""Numerical cross-check of our RK4 integrator against scipy's adaptive solver.
-
-Why this matters for the paper
-------------------------------
-Section 9 (Model Validation) claims that the reported stopping times and maximum
-elevations are properties of the *model*, not artefacts of the integration
-scheme.  This module re-integrates exactly the same right-hand side with
-``scipy.integrate.solve_ivp`` (dense adaptive RK45, rtol 1e-9) and reports the
-deviation from the production RK4 run (fixed 1 s step, bisection events).
-
-Both integrators see identical physics: same speed bound, same assist policy,
-same event definitions.  The only difference is the numerics, which is precisely
-what we want to isolate.  Rest scheduling is switched off because it introduces
-a hybrid (discrete) element that solve_ivp cannot represent; the comparison
-therefore covers the continuous part of the model.
-
-Run:  python -m src.crosscheck
-"""
-
 from __future__ import annotations
 
 import math
@@ -24,10 +5,10 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-try:  # scipy is optional for the production pipeline, required for this check
+try:
     from scipy.integrate import solve_ivp
     HAVE_SCIPY = True
-except Exception:  # pragma: no cover
+except Exception:
     HAVE_SCIPY = False
 
 from . import metabolism as met
@@ -38,7 +19,6 @@ from .terrain import TerrainProfile, tobler_speed_mps
 
 def climb_rhs_factory(m_body, load_kg, v_cmd, terrain, battery_mass, u_const,
                       model, p: Params, carrying_device=True):
-    """Return (rhs, events, E0) for solve_ivp, mirroring src/dynamics.py."""
 
     def rhs(t, y):
         F, E, H, S = y
@@ -73,7 +53,7 @@ def climb_rhs_factory(m_body, load_kg, v_cmd, terrain, battery_mass, u_const,
     for f in (ev_fatigue, ev_battery, ev_end):
         f.terminal = True
         f.direction = -1
-    ev_battery.direction = 1  # E decreasing: + -> 0
+    ev_battery.direction = 1
     ev_fatigue.direction = -1
     ev_end.direction = -1
 
@@ -113,7 +93,6 @@ def scipy_climb(m_body, load_kg, v_cmd, terrain, battery_mass=2.0, assist_level=
 
 def compare(terrain_id: str = "baseline", dt: float = 1.0,
             battery_mass: float = 2.0, assist_level: float = 0.65) -> Dict[str, Any]:
-    """Run both integrators on the tourist scenario and return the deviation."""
     p = load_params()
     terrain = TerrainProfile.from_csv(terrain_id)
     ref = scipy_climb(65.0, 2.0, 1.0, terrain, battery_mass, assist_level, p=p)

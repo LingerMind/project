@@ -1,16 +1,13 @@
-"""Reproducibility helpers: seeds, directories, CSV/JSON writers, run log."""
-
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import platform
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any, Dict, Iterable, Optional, Sequence
 
 import numpy as np
 
@@ -27,7 +24,6 @@ def ensure_dirs() -> None:
 
 
 def set_seed(seed: int) -> np.random.Generator:
-    """One seed -> one generator. Never use the global np.random state."""
     np.random.seed(seed)
     return np.random.default_rng(seed)
 
@@ -77,7 +73,6 @@ def environment() -> Dict[str, str]:
 
 
 class RunLog:
-    """Tiny append-only logger so every number in the paper is traceable."""
 
     def __init__(self, name: str):
         ensure_dirs()

@@ -1,29 +1,7 @@
-"""Q4 cost-benefit model for scenic-area deployment.
-
-All monetary inputs are *scenario assumptions* (see config/parameters.yaml,
-type=assumption) and are never presented as market quotations.
-
-Annualised cost per device
-    C_year = C_x/T_life + m_b*C_b/T_life + r_m*C_x + n_trip*N_day*C_l
-Cost per serviced trip
-    c_trip = C_year / (n_trip*N_day*utilisation)
-
-Benefit per trip
-    * energy relief for the user:  dE_met = (P_met,noexo - P_met,exo) * t_trip
-    * success-rate gain:           dP_success = P_reach(exo) - P_reach(no exo)
-    * risk reduction:              dR = R_noexo - R_exo  (from src/risks.py)
-    * revenue proxy:               B_trip (rental or willingness to pay)
-
-Benefit-cost ratio
-    BCR = (B_trip + lambda_E*dE_met + lambda_S*dP_success + lambda_R*dR) / c_trip
-where the lambdas convert physical units into money and are explicit policy
-weights, not hidden constants.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Dict, Optional
 
 from .config import Params, load_params
 
@@ -42,7 +20,6 @@ class CostScenario:
 
 
 def scenarios_from_params(p: Optional[Params] = None) -> Dict[str, CostScenario]:
-    """Low / base / high cost bundles built from the master table."""
     p = p or load_params()
 
     def make(name: str, exo: float, batt: float, maint: float) -> CostScenario:
@@ -94,7 +71,6 @@ def benefit_cost_ratio(
     risk_reduction: float = 0.0,
     lambda_risk: float = 0.0,
 ) -> Dict[str, float]:
-    """BCR with explicit, documented conversion weights (defaults: revenue only)."""
     benefit = (
         revenue_per_trip
         + lambda_energy * metabolic_relief_kj
@@ -114,7 +90,6 @@ def fleet(
     n_devices: int, cost: Dict[str, float], benefit: Dict[str, float],
     initial_investment_per_device: float = 0.0,
 ) -> Dict[str, float]:
-    """Scale a single-device result to a fleet."""
     annual_cost = cost["total_per_year"] * n_devices
     annual_benefit = benefit["benefit_per_trip"] * cost["trips_per_year"] * n_devices
     profit = annual_benefit - annual_cost

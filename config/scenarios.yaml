@@ -1,49 +1,36 @@
-# =============================================================================
-# 情景配置 (scenario profiles)
-# 说明: 数值字段若写成 "@参数id" 形式, 由 src/config.py 从 config/parameters.yaml
-#       解析引用, 保证参数只维护一处。
-# 版本: v0.1.0-day1
-# =============================================================================
-
 meta:
   version: "0.1.0-day1"
 
-# -----------------------------------------------------------------------------
-# 使用者情景 (题目两类人群)
-# -----------------------------------------------------------------------------
 user_scenarios:
 
   tourist:
     label_cn: 普通观光游客
     label_en: "Sightseeing tourist"
-    m_body: "@m_body_tourist"        # 65 kg
-    load_kg: "@load_tourist"         # 2 kg
-    speed_mps: "@speed_nominal"      # 1.0 m/s
-    fatigue_0: "@fatigue_initial"    # 0.05
-    battery_mass_kg: 2.0             # 基准规格(C 型), Q4 优化
+    m_body: "@m_body_tourist"
+    load_kg: "@load_tourist"
+    speed_mps: "@speed_nominal"
+    fatigue_0: "@fatigue_initial"
+    battery_mass_kg: 2.0
     assist_enabled: true
     rest_policy:
-      mode: fatigue_triggered       # fatigue_triggered | fixed_cycle | none
+      mode: fatigue_triggered
       trigger_fatigue: "@rest_trigger_fatigue"
       duration_min: "@rest_duration"
 
   rescue:
     label_cn: 山地应急救援人员
     label_en: "Mountain rescue personnel"
-    m_body: "@m_body_rescue"         # 75 kg
-    load_kg: "@load_rescue"          # 18 kg
-    speed_mps: 0.95                  # 负重 18 kg 时步速略低于游客
-    fatigue_0: 0.02                  # 任务前体能状态优于游客(筛选+备勤)
-    battery_mass_kg: 3.0             # 救援任务优先续航
+    m_body: "@m_body_rescue"
+    load_kg: "@load_rescue"
+    speed_mps: 0.95
+    fatigue_0: 0.02
+    battery_mass_kg: 3.0
     assist_enabled: true
     rest_policy:
       mode: fatigue_triggered
-      trigger_fatigue: 0.70          # 救援任务容许更高疲劳再休息
+      trigger_fatigue: 0.70
       duration_min: 4.0
 
-# -----------------------------------------------------------------------------
-# 基准对比情景 (Q1 能耗模型对照: 无外骨骼 / 有外骨骼 / 断电被动负重)
-# -----------------------------------------------------------------------------
 assist_modes:
 
   none:
@@ -56,17 +43,14 @@ assist_modes:
     label_cn: 外骨骼主动助力
     label_en: "Active assistance"
     carries_device: true
-    assist_level: 0.65               # u=0.65 基准助力档位
+    assist_level: 0.65
 
   passive:
     label_cn: 断电后被动负重
     label_en: "Passive load after battery depletion"
-    carries_device: true             # 本体 4.5 kg + 电池质量仍由人背负
+    carries_device: true
     assist_level: 0.0
 
-# -----------------------------------------------------------------------------
-# Q1 参数扫描网格 (出图用, 12/3 第一问图)
-# -----------------------------------------------------------------------------
 sweeps:
   slope_deg: [0, 5, 10, 15, 20, 25, 30, 35]
   speed_mps: [0.6, 0.8, 1.0, 1.2, 1.4, 1.6]

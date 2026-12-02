@@ -1,14 +1,3 @@
-"""Typed access to config/parameters.yaml and config/scenarios.yaml.
-
-Design rules
-------------
-1. No module may hard-code a physical parameter; everything is read here.
-2. ``Params`` exposes ``p("m_body_tourist")`` -> float, and keeps the full
-   metadata record so the master table can be exported for the appendix.
-3. Scenario entries may reference parameters with the ``"@param_id"`` syntax;
-   the reference is resolved once at load time.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -23,20 +12,18 @@ SCENARIO_FILE = ROOT / "config" / "scenarios.yaml"
 
 
 class Params:
-    """Immutable view over the parameter master table."""
 
     def __init__(self, records: Iterable[Dict[str, Any]], meta: Optional[Dict] = None):
         self._records: Dict[str, Dict[str, Any]] = {r["id"]: r for r in records}
         self.meta = meta or {}
 
-    # -- access ------------------------------------------------------------
     def __call__(self, param_id: str) -> float:
         return self.value(param_id)
 
     def value(self, param_id: str) -> float:
         try:
             return self._records[param_id]["value"]
-        except KeyError as exc:  # explicit, because silent defaults are deadly
+        except KeyError as exc:
             raise KeyError(f"unknown parameter id: {param_id!r}") from exc
 
     def record(self, param_id: str) -> Dict[str, Any]:
@@ -51,7 +38,6 @@ class Params:
     def subset(self, used_in: str) -> List[Dict[str, Any]]:
         return [r for r in self._records.values() if used_in in r.get("used_in", [])]
 
-    # -- reporting ---------------------------------------------------------
     def to_rows(self) -> List[Dict[str, Any]]:
         rows = []
         for r in self._records.values():
@@ -84,7 +70,6 @@ class Params:
 
 
 def _resolve_refs(obj: Any, params: Params) -> Any:
-    """Replace "@param_id" strings by their numeric value, recursively."""
     if isinstance(obj, str) and obj.startswith("@"):
         return params(obj[1:])
     if isinstance(obj, dict):
@@ -107,7 +92,6 @@ def load_scenarios(params: Params, path: str | Path = SCENARIO_FILE) -> Dict[str
 
 
 class Config:
-    """Convenience bundle: params + scenarios in one object."""
 
     def __init__(self, param_path: str | Path = PARAM_FILE, scenario_path: str | Path = SCENARIO_FILE):
         self.params = load_params(param_path)

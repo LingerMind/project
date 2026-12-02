@@ -6,7 +6,7 @@
 
 ### 新增
 - 项目骨架：`config/ data/ src/ tests/ results/ paper/ docs/`
-- 参数主表 62 条（given 14 / literature 11 / assumption 36 / decision 5），全部带单位、来源、区间
+- 参数主表 62 条（given 14 / literature 11 / assumption 36 / decision 5），全部带单位、来源、区间（当日傍晚增至 67 条）
 - 地形剖面 4 条（baseline 4000 m / 1023 m 爬升；gentle；steep；stair_heavy）
 - Q1 代谢功率：ACSM（主）+ Pandolf、Minetti（对照）+ 台阶修正 + 疲劳修正 + 外骨骼层
 - Q2 动态攀登：RK4 + 二分事件定位 + 疲劳触发式休息 + 断电被动负重切换
@@ -42,6 +42,22 @@
    - H_max 最敏感：c_r（μ*=818 m）≫ β_F（145）≈ c_s（142）> α_g
    - E_used 最敏感：α_g（μ*=138 Wh）> c_r（74）> η_m（32）
    → 「能爬多高」由恢复率支配，「耗多少电」由助力分担比例支配，二者不是同一组参数。
+
+## [0.1.2-day1] — 2025-12-02（晚）
+
+### 变更（按团队约定）
+- **代码零注释、零文档字符串**：`src/*.py`、`tests/*.py` 中的 `#` 注释与所有 docstring 全部移除，
+  说明统一搬进 `README.md` 第 3 节（逐模块函数表）与第 4 节（坑清单）。
+- `config/parameters.yaml`、`config/scenarios.yaml` 的注释一并清除；字段含义、单位口径、
+  `@参数id` 引用语法搬进 `README.md` §3.0，参数出处仍在每条记录的 `source` 字段里。
+- 统一 LF 换行（此前 git 触碰后部分文件变 CRLF，导致按文本替换失效）。
+- pyflakes 清零：删除 6 处无用导入（`hashlib`、`List`、`Optional`、`numpy as np` 等）、
+  1 处无用局部变量（`cap`、`sc`）；测试里改用 `find_spec("scipy")` 探测依赖，避免「导入但未使用」。
+- 修正文档里参数条目数 62 → 67（given 15 / literature 13 / assumption 36 / decision 3），
+  此前漏算傍晚新增的 Tobler 两参数、`alpha_grav`、`p_electronics_idle`、`speed_floor`、`gait_phase_reference`。
+
+### 验证
+- 31 项测试全通过；`run_baseline` / `crosscheck` / `sensitivity` 三个入口输出不变（数值零漂移）。
 
 ### 已知未决
 - O-1 负重每 kg 的坡度代价可能被 ACSM 系数高估（影响助力净收益 ±10–15%）

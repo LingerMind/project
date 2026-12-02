@@ -266,14 +266,14 @@ s.t.  m_b ∈ [1,4] kg,  u = π(θ,F,SoC) ∈ [0,1],  τ_net ≤ 120 N·m（硬�
 
 ## 9. 参数分类统计与缺口
 
-`config/parameters.yaml` 现有 **62** 条：
+`config/parameters.yaml` 现有 **67** 条：
 
 | 类型 | 条数 | 说明 |
 |---|---|---|
-| given（题目给定） | 14 | 体重、负重、效率区间、密度、c_f、力矩阈值、坡/速范围 |
-| literature（文献/标准） | 11 | ACSM 系数、Pandolf 系数、Minetti 系数、Tobler、k_τ、e_O2、g |
+| given（题目给定） | 15 | 体重、负重、效率区间、密度、c_f、力矩阈值、坡/速范围 |
+| literature（文献/标准） | 13 | ACSM 系数、Pandolf 系数、Minetti 系数、Tobler、k_τ、e_O2、g |
 | assumption（团队假设） | 36 | 全部给出区间与理由 |
-| decision（优化变量） | 5 | m_b、F_rest、t_rest、u 相关 |
+| decision（优化变量） | 3 | m_b、F_rest、t_rest、u 相关 |
 
 **仍缺、必须在 12/03 前补的外部依据（开放项）**
 

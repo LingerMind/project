@@ -1,12 +1,7 @@
-"""Unit tests for the physics layer. Run with: python -m unittest discover -s tests -v
-
-Deliberately dependency-free (stdlib unittest) so a clean machine can run the
-test suite without installing pytest.
-"""
-
 from __future__ import annotations
 
 import math
+from importlib.util import find_spec
 import sys
 import unittest
 from pathlib import Path
@@ -14,17 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src import metabolism as met  # noqa: E402
-from src import units as u  # noqa: E402
-from src.config import Config  # noqa: E402
-from src.dynamics import simulate_climb  # noqa: E402
-from src.terrain import TerrainProfile, repeat_profile, tobler_speed_mps  # noqa: E402
+from src import metabolism as met
+from src import units as u
+from src.config import Config
+from src.dynamics import simulate_climb
+from src.terrain import TerrainProfile, repeat_profile, tobler_speed_mps
 
-try:
-    import scipy  # noqa: F401
-    HAVE_SCIPY = True
-except Exception:
-    HAVE_SCIPY = False
+HAVE_SCIPY = find_spec("scipy") is not None
 
 
 class TestUnits(unittest.TestCase):
@@ -110,7 +101,6 @@ class TestMetabolism(unittest.TestCase):
         cls.p = Config().params
 
     def test_resting_rate_matches_acsm(self):
-        """Cross-check: 3.5 ml/kg/min * 20.1 J/ml / 60 = 1.17 W/kg ~ 1.2 W/kg (given)."""
         p = self.p
         p_rest = p("acsm_rest") * 65.0 * p("o2_energy_equivalent") / 60.0
         self.assertAlmostEqual(p_rest / 65.0, p("rmr_w_per_kg"), delta=0.05)
@@ -213,7 +203,6 @@ class TestDynamics(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_SCIPY, "scipy not installed; cross-check skipped")
 class TestIntegratorCrossCheck(unittest.TestCase):
-    """Our fixed-step RK4 must reproduce an independent adaptive solver."""
 
     def test_rk4_matches_solve_ivp(self):
         from src.crosscheck import compare

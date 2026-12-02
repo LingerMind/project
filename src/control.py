@@ -1,32 +1,16 @@
-"""Q4 assist control policies.
-
-A policy maps the observable state to the normalised assist command
-``u in [0, 1]``:
-
-    u = pi(theta, F, soc, s)
-
-Four families, ordered by sophistication (P0 -> P2 priority in the plan):
-
-  constant          baseline
-  slope_threshold   assist only above a slope threshold (simple, explainable)
-  state_aware       slope x fatigue x state-of-charge heuristic (main proposal)
-  mpc               receding-horizon, P2 / time permitting
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict
 
 
 @dataclass(frozen=True)
 class PolicyParams:
-    """Knobs shared by the heuristic policies (Q4 optimisation variables)."""
-    theta_on: float = 8.0        # deg, assist engages above this slope
-    theta_full: float = 18.0     # deg, assist saturates
-    u_max: float = 0.85          # cap at low fatigue
-    fatigue_soft: float = 0.45   # above this, back off (protect joints)
-    soc_soft: float = 0.25       # below this, taper to save energy for the descent
+    theta_on: float = 8.0
+    theta_full: float = 18.0
+    u_max: float = 0.85
+    fatigue_soft: float = 0.45
+    soc_soft: float = 0.25
     u_min: float = 0.0
 
 
@@ -41,16 +25,6 @@ def slope_threshold(theta_on: float = 8.0, u_max: float = 0.85) -> Callable[...,
 
 
 def state_aware(params: PolicyParams = PolicyParams()) -> Callable[..., float]:
-    """Main heuristic: slope ramp x fatigue derating x battery taper.
-
-    Rationale
-    ---------
-    * assist is worthless on flat ground (no gravitational work to share);
-    * deep fatigue raises joint-torque risk, so assistance is capped rather than
-      maximised (the exoskeleton must not push a spent hiker harder);
-    * near depletion the controller saves energy for the descent, where fatigue
-      is highest and a dead battery is most dangerous.
-    """
     pp = params
 
     def policy(theta: float, f: float, soc: float, s: float) -> float:

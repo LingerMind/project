@@ -1,36 +1,12 @@
-# =============================================================================
-# 山地景区助行外骨骼 —— 参数主表 (Single Source of Truth)
-# Project: Performance Evaluation and Deployment of Assistive Exoskeletons
-# Version: v0.1.0-day1   (2025-12-02, Interface & Parameter Freeze V1)
-#
-# 约定 (conventions)
-#   1. 本文件是唯一参数来源。任何代码不得内置魔法数字，必须经由 src/config.py 读取。
-#   2. type 字段取值:
-#        given      题目参数表直接给定
-#        literature 公开文献/标准可查
-#        assumption 团队假设(无实测数据), 必须给出 range 与理由
-#        decision   Q4 优化决策变量
-#   3. 单位统一为 SI + 工程惯用单位:
-#        长度 m, 质量 kg, 时间 s(计算)/min(疲劳), 角度 deg(输入)/rad(计算),
-#        功率 W, 能量 Wh, 力矩 N*m, 代谢率 W/kg
-#   4. 坡度: 输入为坡度角 theta [deg]; 计算内部统一用 grade G = tan(theta) (无量纲, 小数)
-#      ACSM 公式中的 "grade" 即 G (垂直/水平), 不是百分数; Pandolf 公式用百分数 G*100.
-#   5. 代谢功率 P_met [W] 与电池电功率 P_elec [W] 严格区分, 不得混用.
-# =============================================================================
-
 meta:
   version: "0.1.0-day1"
   date: "2025-12-02"
-  frozen: false            # 12/2 晚间冻结 V1; 12/6 冻结最终版
+  frozen: false
   owner: "A(建模) 维护, B 只读消费"
   change_policy: "任何数值变更须在 docs/model_change_log.md 留痕并升级版本号"
 
-# -----------------------------------------------------------------------------
-# 物理/生理常数
-# -----------------------------------------------------------------------------
 parameters:
 
-  # ---------------- 常数 ----------------
   - id: g
     symbol: g
     name_cn: 重力加速度
@@ -51,7 +27,6 @@ parameters:
     range: [19.6, 21.1]
     used_in: [Q1, Q2]
 
-  # ---------------- 人体 ----------------
   - id: m_body_tourist
     symbol: M_T
     name_cn: 观光游客参考体重
@@ -102,7 +77,6 @@ parameters:
     range: [12.0, 25.0]
     used_in: [Q1, Q2, Q3, Q4]
 
-  # ---------------- ACSM 步行代谢方程系数 ----------------
   - id: acsm_rest
     symbol: a0
     name_cn: ACSM 方程静息项
@@ -133,7 +107,6 @@ parameters:
     range: [1.8, 1.8]
     used_in: [Q1]
 
-  # ---------------- Pandolf 负重行走方程系数 (对照模型) ----------------
   - id: pandolf_c1
     symbol: p1
     name_cn: Pandolf 站立项系数
@@ -184,7 +157,6 @@ parameters:
     range: [1.0, 1.3]
     used_in: [Q1]
 
-  # ---------------- Minetti 能量代价多项式 (陡坡交叉核验模型) ----------------
   - id: minetti_coeffs
     symbol: c_M
     name_cn: Minetti 单位距离能量代价多项式系数 (i^5..i^0)
@@ -195,7 +167,6 @@ parameters:
     range: [[140.0, 170.0], [-35.0, -25.0], [-50.0, -38.0], [40.0, 50.0], [17.0, 22.0], [3.4, 3.8]]
     used_in: [Q1]
 
-  # ---------------- 台阶修正 ----------------
   - id: step_height_reference
     symbol: h_ref
     name_cn: 参考台阶高度
@@ -226,7 +197,6 @@ parameters:
     range: [0.0, 1.0]
     used_in: [Q1, Q2]
 
-  # ---------------- 外骨骼 ----------------
   - id: m_exo_body
     symbol: m_x
     name_cn: 外骨骼本体自重(不含电池)
@@ -317,7 +287,6 @@ parameters:
     range: [0.70, 1.00]
     used_in: [Q1, Q2, Q3, Q4]
 
-  # ---------------- 电池 ----------------
   - id: battery_energy_density
     symbol: rho_E
     name_cn: 锂电池能量密度
@@ -358,7 +327,6 @@ parameters:
     range: [0.93, 0.97]
     used_in: [Q2, Q4]
 
-  # ---------------- 疲劳 ----------------
   - id: fatigue_accum
     symbol: c_f
     name_cn: 疲劳累积系数
@@ -419,7 +387,6 @@ parameters:
     range: [0.20, 0.70]
     used_in: [Q1, Q2, Q3, Q4]
 
-  # ---------------- 间歇休息策略 ----------------
   - id: rest_trigger_fatigue
     symbol: F_rest
     name_cn: 触发休息的疲劳阈值
@@ -450,7 +417,6 @@ parameters:
     range: [0.70, 1.00]
     used_in: [Q2, Q4]
 
-  # ---------------- 地形与步速 ----------------
   - id: slope_min
     symbol: theta_min
     name_cn: 典型最小坡度
@@ -551,7 +517,6 @@ parameters:
     range: [400.0, 1600.0]
     used_in: [Q2, Q3]
 
-  # ---------------- 安全与风险 ----------------
   - id: torque_limit
     symbol: tau_lim
     name_cn: 下肢关节安全力矩上限
@@ -612,7 +577,6 @@ parameters:
     range: [0.10, 0.50]
     used_in: [Q3]
 
-  # ---------------- 成本(Q4, 全部为情景假设) ----------------
   - id: cost_exo_unit
     symbol: C_x
     name_cn: 单套外骨骼采购成本
@@ -693,7 +657,6 @@ parameters:
     range: [30.0, 60.0]
     used_in: [Q4]
 
-  # ---------------- 数值方法 ----------------
   - id: dt_integration
     symbol: dt
     name_cn: 积分步长

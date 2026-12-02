@@ -1,28 +1,6 @@
-"""Global sensitivity analysis (P1 item, pulled forward because SALib is available).
-
-Question 3 asks *which parameters govern the dominant risk*; Question 4 asks which
-levers are worth optimising.  Both need a screening step before any Monte Carlo.
-
-Method
-------
-Morris elementary-effects screening on eight parameters that the team can actually
-change or must justify (device mass transfer, step penalty, metabolic replacement,
-assist share, drivetrain efficiency, fatigue recovery, fatigue amplification,
-actuator rating).  Outputs are the two quantities the paper reports:
-
-    H_max   maximum sustainable elevation [m]        (Question 2)
-    E_used  battery energy consumed [Wh]             (Question 4)
-
-``mu_star`` ranks importance, ``sigma`` reveals non-linearity / interaction: a
-parameter with sigma comparable to mu_star acts through interactions, which is
-exactly what a one-at-a-time tornado would miss.
-
-Run:  python -m src.sensitivity
-"""
-
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 import numpy as np
 
@@ -30,7 +8,7 @@ try:
     from SALib.analyze import morris as morris_analyze
     from SALib.sample import morris as morris_sample
     HAVE_SALIB = True
-except Exception:  # pragma: no cover
+except Exception:
     HAVE_SALIB = False
 
 from . import control
@@ -39,7 +17,6 @@ from .dynamics import simulate_climb
 from .io_utils import FIGS, TABLES, RunLog, ensure_dirs, write_csv
 from .terrain import TerrainProfile, repeat_profile
 
-# id in parameters.yaml -> display name used in the paper
 FACTORS = [
     ("kappa_load_transfer", "kappa"),
     ("step_penalty_coeff", "c_s"),
@@ -55,7 +32,6 @@ FACTORS = [
 def _scenario_outputs(overrides: Dict[str, float], base: Params,
                       terrain: TerrainProfile, user: Dict[str, Any],
                       dt: float, model: str) -> Dict[str, float]:
-    """Run one climb with parameter overrides; return the two outputs."""
     p = _PatchedParams(base, overrides)
     res = simulate_climb(
         float(user["m_body"]), float(user["load_kg"]), float(user["speed_mps"]),
@@ -67,7 +43,6 @@ def _scenario_outputs(overrides: Dict[str, float], base: Params,
 
 
 class _PatchedParams:
-    """Read-only proxy that overrides a handful of ids on top of the master table."""
 
     def __init__(self, base: Params, overrides: Dict[str, float]):
         self._base = base
@@ -95,8 +70,6 @@ def morris_screening(
         raise RuntimeError("SALib is not installed")
     cfg = Config()
     p = cfg.params
-    # a short trail saturates H_max at the summit, which hides every parameter
-    # effect; stacking the profile three times exposes the true sustainable limit
     terrain = repeat_profile(TerrainProfile.from_csv(terrain_id), times=3)
     user = cfg["user_scenarios"][scenario]
 
@@ -140,7 +113,6 @@ def morris_screening(
 
 
 def tornado_figure(rows: List[Dict[str, Any]], name: str = "fig_sensitivity_morris.png"):
-    """Two horizontal bar charts: mu_star ranking for H_max and E_used."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

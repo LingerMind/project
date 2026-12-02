@@ -1,9 +1,3 @@
-"""Paper-ready figures (English labels, 300 dpi, colorblind-safe palette).
-
-Every function returns the saved path so the runner can log it and the paper can
-reference the exact file name.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,11 +7,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 from .io_utils import FIGS, ensure_dirs
 
-# Okabe-Ito colorblind-safe palette
 C_BLUE, C_ORANGE, C_GREEN = "#0072B2", "#E69F00", "#009E73"
 C_RED, C_PURPLE, C_GREY = "#D55E00", "#CC79A7", "#666666"
 MODE_STYLE = {
@@ -52,15 +44,9 @@ def _save(fig, name: str) -> Path:
     return path
 
 
-# ---------------------------------------------------------------- Q1 ---------
 def q1_power_vs_slope(curves: Dict[str, Dict[str, Sequence[float]]],
                       title: str = "",
                       delta: Optional[Dict[str, Dict[str, Sequence[float]]]] = None) -> Path:
-    """Left: absolute metabolic power.  Right: relative change vs no exoskeleton.
-
-    A single absolute panel hides a 5% effect behind three near-coincident lines,
-    so the relative panel is not decoration -- it is where the finding lives.
-    """
     n = 2 if delta else 1
     fig, axes = plt.subplots(1, n, figsize=(3.6 * n, 3.0))
     if n == 1:
@@ -88,7 +74,6 @@ def q1_power_vs_slope(curves: Dict[str, Dict[str, Sequence[float]]],
 
 
 def q1_sensitivity_panels(panels: List[Dict[str, Any]], name: str = "fig_q1_sensitivity.png") -> Path:
-    """panels = [{"xlabel":..., "ylabel":..., "title":..., "curves":{label:{x,y}}}]"""
     n = len(panels)
     fig, axes = plt.subplots(1, n, figsize=(3.4 * n, 2.8))
     if n == 1:
@@ -117,9 +102,7 @@ def q1_model_crosscheck(series: Dict[str, Dict[str, Sequence[float]]]) -> Path:
     return _save(fig, "fig_q1_model_crosscheck.png")
 
 
-# ---------------------------------------------------------------- Q2 ---------
 def q2_trajectories(results: Dict[str, Any]) -> Path:
-    """Four stacked panels sharing the time axis."""
     fig, axes = plt.subplots(3, 1, figsize=(4.6, 5.4), sharex=True)
     colors = [C_BLUE, C_RED, C_GREEN, C_PURPLE]
     for (label, res), color in zip(results.items(), colors):

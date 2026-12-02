@@ -1,21 +1,3 @@
-"""Piecewise-constant terrain profile.
-
-The trail is described as a list of segments in the along-slope coordinate
-``s`` (metres).  Every segment carries
-    slope_deg      slope angle theta_i [deg]
-    step_height    riser height h_s [m]
-    step_fraction  fraction of the segment length covered by steps [-]
-
-``s`` is measured along the walking surface, therefore
-    dH/ds = sin(theta),   dX/ds = cos(theta)
-and the total elevation gain of a profile is  sum_i L_i * sin(theta_i).
-
-Step consistency: for a stair segment the riser/going ratio must satisfy
-tan(theta) ~ h_s / d_s.  With the default h_s = 0.15 m and theta = 22 deg the
-implied going is 0.37 m, which is realistic for outdoor stone steps.  Profiles
-whose implied going falls outside [0.20, 0.60] m are flagged by ``validate``.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -55,12 +37,10 @@ class Segment:
 
     @property
     def effective_step_height(self) -> float:
-        """Step height weighted by how much of the segment is actually stairs."""
         return self.step_height * self.step_fraction
 
 
 class TerrainProfile:
-    """Immutable piecewise terrain, queryable at any along-slope position."""
 
     def __init__(self, segments: List[Segment], profile_id: str = "custom"):
         if not segments:
@@ -68,7 +48,6 @@ class TerrainProfile:
         self.segments = sorted(segments, key=lambda x: x.s_start)
         self.profile_id = profile_id
 
-    # ------------------------------------------------------------------ build
     @classmethod
     def from_csv(cls, profile_id: str, path: str | Path = DEFAULT_TERRAIN_FILE) -> "TerrainProfile":
         path = Path(path)
@@ -93,7 +72,6 @@ class TerrainProfile:
             raise KeyError(f"profile_id {profile_id!r} not found in {path}")
         return cls(rows, profile_id)
 
-    # ----------------------------------------------------------------- query
     @property
     def total_length(self) -> float:
         return self.segments[-1].s_end
@@ -103,7 +81,6 @@ class TerrainProfile:
         return sum(seg.elevation_gain for seg in self.segments)
 
     def at(self, s: float) -> Segment:
-        """Segment containing position ``s`` (clamped at both ends)."""
         if s <= 0.0:
             return self.segments[0]
         for seg in self.segments:
@@ -112,7 +89,6 @@ class TerrainProfile:
         return self.segments[-1]
 
     def elevation_at(self, s: float) -> float:
-        """Cumulative elevation gain from the trail head to position ``s``."""
         s = min(max(s, 0.0), self.total_length)
         gain = 0.0
         for seg in self.segments:
@@ -126,7 +102,6 @@ class TerrainProfile:
         return gain
 
     def position_of_elevation(self, h: float) -> Optional[float]:
-        """Inverse of ``elevation_at``; None if the profile never reaches ``h``."""
         if h > self.total_gain + 1e-9:
             return None
         acc = 0.0
@@ -140,9 +115,7 @@ class TerrainProfile:
     def segments_above(self, s: float) -> List[Segment]:
         return [seg for seg in self.segments if seg.s_end > s]
 
-    # -------------------------------------------------------------- validate
     def validate(self) -> List[str]:
-        """Return a list of warnings; empty list means the profile is clean."""
         warns: List[str] = []
         if abs(self.segments[0].s_start) > 1e-9:
             warns.append(f"profile starts at s={self.segments[0].s_start}, expected 0")
@@ -170,7 +143,6 @@ class TerrainProfile:
                     )
         return warns
 
-    # --------------------------------------------------------------- export
     def to_rows(self) -> List[Dict[str, float]]:
         rows, acc = [], 0.0
         for seg in self.segments:
@@ -199,26 +171,12 @@ def available_profiles(path: str | Path = DEFAULT_TERRAIN_FILE) -> List[str]:
 
 
 def tobler_speed_mps(theta_deg: float, v_t: float = 6.0, k_t: float = 3.5) -> float:
-    """Tobler's hiking function: terrain-limited walking speed [m/s].
-
-    v = v_t * exp(-k_t * |S + 0.05|)  [km/h],  S = tan(theta)
-    The +0.05 offset makes the fastest speed occur on a slight downhill.
-    Used as a *physical upper bound* on the commanded speed: a hiker cannot keep
-    walking at 1.0 m/s on a 26 deg staircase.
-    """
     s = grade_from_deg(theta_deg)
     kmh = v_t * math.exp(-k_t * abs(s + 0.05))
     return kmh / 3.6
 
 
 def repeat_profile(profile: TerrainProfile, times: int = 3, suffix: str = "_x") -> TerrainProfile:
-    """Stack a profile end-to-end ``times`` times.
-
-    Needed because ``H_max`` saturates at the summit of a short trail: a hiker who
-    is still fresh at the top tells us nothing about the sustainable limit.  The
-    extended profile lets the simulation run until fatigue or charge actually binds,
-    which is the quantity Question 2 asks for.
-    """
     if times < 1:
         raise ValueError("times must be >= 1")
     segs = []
