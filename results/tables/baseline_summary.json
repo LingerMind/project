@@ -1,0 +1,156 @@
+{
+  "parameter_version": "0.1.0-day1",
+  "q2": {
+    "terrain_total_gain_m": 1023.2,
+    "terrain_length_m": 4000.0,
+    "scenarios": [
+      {
+        "stop_reason": "trail_reached",
+        "stop_time_min": 189.6346170192198,
+        "max_elevation_m": 1023.1443078559022,
+        "distance_m": 4000.0,
+        "energy_used_wh": 107.938071725892,
+        "battery_depleted_at_min": null,
+        "metabolic_energy_kj": 5273.526352684868,
+        "mean_metabolic_power_w": 463.4813372137277,
+        "n_events": 21,
+        "cfg_m_body": 65.0,
+        "cfg_load_kg": 2.0,
+        "cfg_v_command": 1.0,
+        "cfg_battery_mass": 2.0,
+        "cfg_F0": 0.05,
+        "cfg_model": "acsm",
+        "cfg_terrain": "baseline",
+        "cfg_dt": 1.0,
+        "cfg_terrain_total": 4000.0,
+        "cfg_rest_mode": "fatigue_triggered",
+        "scenario": "tourist",
+        "battery_mass_kg": 2.0,
+        "terrain_gain_m": 1023.2
+      },
+      {
+        "stop_reason": "trail_reached",
+        "stop_time_min": 191.87111990382425,
+        "max_elevation_m": 1023.149334197011,
+        "distance_m": 4000.0,
+        "energy_used_wh": 131.72874244288516,
+        "battery_depleted_at_min": null,
+        "metabolic_energy_kj": 7295.789594933023,
+        "mean_metabolic_power_w": 633.7404676109369,
+        "n_events": 27,
+        "cfg_m_body": 75.0,
+        "cfg_load_kg": 18.0,
+        "cfg_v_command": 0.95,
+        "cfg_battery_mass": 3.0,
+        "cfg_F0": 0.05,
+        "cfg_model": "acsm",
+        "cfg_terrain": "baseline",
+        "cfg_dt": 1.0,
+        "cfg_terrain_total": 4000.0,
+        "cfg_rest_mode": "fatigue_triggered",
+        "scenario": "rescue",
+        "battery_mass_kg": 3.0,
+        "terrain_gain_m": 1023.2
+      }
+    ],
+    "risks": [
+      {
+        "scenario": "tourist",
+        "r1_depleted": 0.0,
+        "r1_energy_margin": 2.0017,
+        "r1_passive_overload": 0.0631,
+        "r2_extra_power_w": 15.5,
+        "r2_index": 0.2,
+        "r3_peak_torque_nm": 93.99,
+        "r3_exceedance": 0.7832,
+        "composite": 0.4165
+      },
+      {
+        "scenario": "rescue",
+        "r1_depleted": 0.0,
+        "r1_energy_margin": 2.6894,
+        "r1_passive_overload": 0.0524,
+        "r2_extra_power_w": 13.77,
+        "r2_index": 0.2,
+        "r3_peak_torque_nm": 130.46,
+        "r3_exceedance": 1.0872,
+        "composite": 0.4877
+      }
+    ],
+    "battery_sweep": [
+      {
+        "battery_mass_kg": 1.0,
+        "energy_wh": 180.0,
+        "time_min": 189.6,
+        "max_elevation_m": 1023.1,
+        "stop_reason": "trail_reached",
+        "soc_end": 54.9
+      },
+      {
+        "battery_mass_kg": 1.5,
+        "energy_wh": 270.0,
+        "time_min": 189.6,
+        "max_elevation_m": 1023.2,
+        "stop_reason": "trail_reached",
+        "soc_end": 135.5
+      },
+      {
+        "battery_mass_kg": 2.0,
+        "energy_wh": 360.0,
+        "time_min": 189.6,
+        "max_elevation_m": 1023.1,
+        "stop_reason": "trail_reached",
+        "soc_end": 216.1
+      },
+      {
+        "battery_mass_kg": 2.5,
+        "energy_wh": 450.0,
+        "time_min": 189.6,
+        "max_elevation_m": 1023.2,
+        "stop_reason": "trail_reached",
+        "soc_end": 296.6
+      },
+      {
+        "battery_mass_kg": 3.0,
+        "energy_wh": 540.0,
+        "time_min": 189.6,
+        "max_elevation_m": 1023.2,
+        "stop_reason": "trail_reached",
+        "soc_end": 377.2
+      },
+      {
+        "battery_mass_kg": 3.5,
+        "energy_wh": 630.0,
+        "time_min": 189.6,
+        "max_elevation_m": 1023.2,
+        "stop_reason": "trail_reached",
+        "soc_end": 457.8
+      },
+      {
+        "battery_mass_kg": 4.0,
+        "energy_wh": 720.0,
+        "time_min": 189.6,
+        "max_elevation_m": 1023.2,
+        "stop_reason": "trail_reached",
+        "soc_end": 538.4
+      }
+    ]
+  },
+  "q4_cost_preview": {
+    "low": {
+      "cost_per_trip": 4.8,
+      "annual_cost": 5763.0,
+      "bcr_revenue_only": 8.329
+    },
+    "base": {
+      "cost_per_trip": 6.14,
+      "annual_cost": 7371.0,
+      "bcr_revenue_only": 6.512
+    },
+    "high": {
+      "cost_per_trip": 9.57,
+      "annual_cost": 11480.0,
+      "bcr_revenue_only": 4.181
+    }
+  }
+}

@@ -1,0 +1,8 @@
+﻿battery_mass_kg,energy_wh,time_min,max_elevation_m,stop_reason,soc_end
+1.0,180.0,189.6,1023.1,trail_reached,54.9
+1.5,270.0,189.6,1023.2,trail_reached,135.5
+2.0,360.0,189.6,1023.1,trail_reached,216.1
+2.5,450.0,189.6,1023.2,trail_reached,296.6
+3.0,540.0,189.6,1023.2,trail_reached,377.2
+3.5,630.0,189.6,1023.2,trail_reached,457.8
+4.0,720.0,189.6,1023.2,trail_reached,538.4

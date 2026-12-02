@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="720" viewBox="0 0 900 720" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3d4450"/>
+    </marker>
+    <marker id="arrowdash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b26b00"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="720" fill="#ffffff"/>
+
+  <!-- shared inputs -->
+  <rect x="70" y="16" width="700" height="46" rx="6" fill="#f2f5f8" stroke="#c9d2dc"/>
+  <text x="82" y="35" font-size="13" font-weight="bold" fill="#2b3440">Shared inputs — parameter master table + terrain profile + user scenario</text>
+  <text x="82" y="53" font-size="11.5" fill="#4a5563">&#952;, h_s, f_s, v, M, L, m_b, &#951;_m, u   |   tourist 65 kg / 2 kg   ·   rescue 75 kg / 18 kg</text>
+
+  <!-- Q1 -->
+  <rect x="70" y="90" width="440" height="108" rx="8" fill="#eaf2fa" stroke="#2f6f9f" stroke-width="1.4"/>
+  <text x="86" y="113" font-size="13.5" font-weight="bold" fill="#1d4f74">Q1  Metabolic power model</text>
+  <text x="86" y="133" font-size="11.5" fill="#2b3440">P_met = P_rest + P_loco (1 + &#946;_F F) &#8722; P_save</text>
+  <text x="86" y="151" font-size="11.5" fill="#2b3440">VO&#8322; = 3.5M + (0.1 + 1.8 G_eff) v (M + L + &#954;m_dev)</text>
+  <text x="86" y="169" font-size="11.5" fill="#4a5563">ACSM (primary) &#183; Pandolf &#183; Minetti (steep)</text>
+  <text x="86" y="187" font-size="11.5" fill="#4a5563">step penalty G_eff = G(1 + c_s h_s f_s / h_ref)</text>
+
+  <text x="524" y="128" font-size="11.5" font-weight="bold" fill="#1d4f74">P_met [W]</text>
+  <text x="524" y="146" font-size="11.5" font-weight="bold" fill="#1d4f74">P_save [W] &#8594; human</text>
+  <text x="524" y="164" font-size="11.5" font-weight="bold" fill="#1d4f74">P_elec [W] &#8594; battery</text>
+  <text x="524" y="182" font-size="10.5" fill="#6b7684">never interchangeable</text>
+
+  <!-- Q2 -->
+  <rect x="70" y="228" width="440" height="128" rx="8" fill="#eaf7ee" stroke="#2f7d4f" stroke-width="1.4"/>
+  <text x="86" y="251" font-size="13.5" font-weight="bold" fill="#1e5a37">Q2  Dynamic climbing model (RK4 + events)</text>
+  <text x="86" y="271" font-size="11.5" fill="#2b3440">state  y = [F, E, H, S]</text>
+  <text x="86" y="289" font-size="11.5" fill="#2b3440">dF/dt = c_f &#966; &#8722; c_r F&#183;1[rest]   dE/dt = &#8722;P_elec/3600</text>
+  <text x="86" y="307" font-size="11.5" fill="#2b3440">dH/dt = v sin&#952;              dS/dt = v &#8804; v_Tobler(&#952;)</text>
+  <text x="86" y="325" font-size="11.5" fill="#4a5563">stop at F = F_max, E = 0 or S = S_total</text>
+  <text x="86" y="343" font-size="11.5" fill="#4a5563">after depletion: assist off, mass still carried</text>
+
+  <text x="524" y="272" font-size="11.5" font-weight="bold" fill="#1e5a37">H*  max elevation</text>
+  <text x="524" y="290" font-size="11.5" font-weight="bold" fill="#1e5a37">t_stop, stop reason</text>
+  <text x="524" y="308" font-size="11.5" font-weight="bold" fill="#1e5a37">trajectory F, E, H, S</text>
+
+  <!-- Q3 -->
+  <rect x="70" y="386" width="440" height="112" rx="8" fill="#fdf1e6" stroke="#b26b00" stroke-width="1.4"/>
+  <text x="86" y="409" font-size="13.5" font-weight="bold" fill="#8a5200">Q3  Risk quantification</text>
+  <text x="86" y="429" font-size="11.5" fill="#2b3440">R&#8321; depletion &#183; passive overload</text>
+  <text x="86" y="447" font-size="11.5" fill="#2b3440">R&#8322; gait phase mismatch &#183; impact work</text>
+  <text x="86" y="465" font-size="11.5" fill="#2b3440">R&#8323; &#964;_net &gt; 120 N&#183;m</text>
+  <text x="86" y="483" font-size="10.5" fill="#6b7684">tourist &#8594; R&#8321;   ·   rescue &#8594; R&#8323;</text>
+
+  <text x="524" y="430" font-size="11.5" font-weight="bold" fill="#8a5200">risk table</text>
+  <text x="524" y="448" font-size="11.5" font-weight="bold" fill="#8a5200">dominant risk</text>
+  <text x="524" y="466" font-size="11.5" font-weight="bold" fill="#8a5200">sensitive parameters</text>
+
+  <!-- Q4 -->
+  <rect x="70" y="528" width="440" height="118" rx="8" fill="#f4edf7" stroke="#7b4b93" stroke-width="1.4"/>
+  <text x="86" y="551" font-size="13.5" font-weight="bold" fill="#5c3570">Q4  Control &#215; battery co-design</text>
+  <text x="86" y="571" font-size="11.5" fill="#2b3440">u* = &#960;(&#952;, F, SoC)</text>
+  <text x="86" y="589" font-size="11.5" fill="#2b3440">joint (m_b, &#960;) vs hierarchical solutions</text>
+  <text x="86" y="607" font-size="11.5" fill="#2b3440">cost &#8211; benefit: c_trip, BCR, fleet, O&amp;M</text>
+  <text x="86" y="627" font-size="10.5" fill="#6b7684">monetary inputs = scenario assumptions</text>
+
+  <text x="524" y="575" font-size="11.5" font-weight="bold" fill="#5c3570">battery spec</text>
+  <text x="524" y="593" font-size="11.5" font-weight="bold" fill="#5c3570">fleet size, O&amp;M plan</text>
+  <text x="524" y="611" font-size="11.5" font-weight="bold" fill="#5c3570">BCR, payback</text>
+
+  <!-- vertical flow -->
+  <line x1="290" y1="198" x2="290" y2="226" stroke="#3d4450" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="290" y1="356" x2="290" y2="384" stroke="#3d4450" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="290" y1="498" x2="290" y2="526" stroke="#3d4450" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="290" y1="62" x2="290" y2="88" stroke="#3d4450" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- feedback loop: u enters the Q1 equation -->
+  <path d="M 70 587 L 34 587 L 34 146 L 68 146" fill="none" stroke="#b26b00" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrowdash)"/>
+  <text x="26" y="366" font-size="11" fill="#b26b00" transform="rotate(-90 26 366)" text-anchor="middle">assist command u closes the loop</text>
+</svg>

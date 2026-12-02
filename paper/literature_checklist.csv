@@ -1,0 +1,15 @@
+﻿id,citation,type,used_in,status,action
+R01,ACSM (2018) Guidelines for Exercise Testing and Prescription, 10th ed,book,Q1,已核验,—
+R02,Pandolf, Givoni & Goldman (1977) J Appl Physiol 43(4):577-581,article,Q1,已核验,页码待与出版商页面复核
+R03,Minetti et al. (2002) J Appl Physiol 93(3):1039-1046,article,Q1,已核验,—
+R04,Collins, Wiggin & Sawicki (2015) Nature 522:212-215,article,Q1,背景,—
+R05,Sawicki & Ferris (2008) J Exp Biol 211:1402-1413,article,Q1/Q2,待核验,核对卷期与页码
+R06,Mooney, Rouse & Herr (2014) J NeuroEng Rehabil 11:80,article,Q1/Q2,待核验,核对文章号
+R07,Ding et al. (2016) J NeuroEng Rehabil 13:87,article,Q1/Q2,待核验,核对作者列表完整性
+R08,Ishmael, Archangeli & Lenzi (2021) Nature Medicine,article,Q1,已核验,DOI 10.1038/s41591-021-01515-2
+R09,Winter (2009) Biomechanics and Motor Control of Human Movement, 4th ed,book,Q3,已核验,—
+R10,Tobler (1993) Three Presentations on Geographical Analysis and Modeling, NCGIA TR 93-1,report,Q2,待核验,确认报告编号
+G01,缺口: 同款设备同坡度下 助力功率-代谢下降 数据 (O-2),需要2-3篇, Q1/Q4,待检索,优先 2023-2025 的 uphill/stairs 实验
+G02,缺口: 步态相位误差到附加冲击能耗的定量关系 (O-3),需要1篇, Q3,待检索,若无则改为阈值表述
+G03,缺口: 锂电池低温与循环衰减曲线 (O-5),需要1篇, Q4,待检索,用于寿命成本情景
+G04,缺口: 台阶/楼梯行走代谢能耗实测 (O-4),需要1篇, Q1,待检索,用于标定 c_s
