@@ -1,5 +1,5 @@
 meta:
-  version: "0.1.0-day1"
+  version: "1.0.0"
 
 user_scenarios:
 
@@ -22,14 +22,14 @@ user_scenarios:
     label_en: "Mountain rescue personnel"
     m_body: "@m_body_rescue"
     load_kg: "@load_rescue"
-    speed_mps: 0.95
-    fatigue_0: 0.02
-    battery_mass_kg: 3.0
+    speed_mps: "@speed_nominal"
+    fatigue_0: "@fatigue_initial"
+    battery_mass_kg: 2.0
     assist_enabled: true
     rest_policy:
       mode: fatigue_triggered
-      trigger_fatigue: 0.70
-      duration_min: 4.0
+      trigger_fatigue: "@rest_trigger_fatigue"
+      duration_min: "@rest_duration"
 
 assist_modes:
 

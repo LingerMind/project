@@ -1,4 +1,7 @@
-# 12/02 晚间交接单
+# 12/02 晚间交接单（已被 12/06 交接取代）
+
+> 本文记录 12/02 的状态，其中"参考实现"部分已由 A 签字版取代。最新请读
+> `docs/code_manual.md`（代码说明书）与 `docs/to_paper_writer.md`（给论文手的清单）。
 
 > 阅读顺序：本文 → `docs/pending_decisions.md`（待 A 签字）→ `src/reference_impl/README.md` → `docs/model_spec.md`
 

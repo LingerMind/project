@@ -10,9 +10,9 @@ Page budget: 25 pages including abstract, body and references (AI statement excl
 
 **Team control no.:** [TBD]  **Date:** December 2025
 
-> **DRAFT — 所有数值均为占位。** 本文引用的每一个数字都来自 `src/reference_impl/` 的参考实现运行，
-> 其方程形式与 36 个参数尚未经建模负责人确认（清单：`docs/pending_decisions.md`）。在签字前，
-> 这些数字只能说明"管道通了"，不能作为结论；替换流程见 `docs/pending_decisions.md` 第 5 节。
+> **DRAFT — 数值来自 A 签字版模型 v1.0（2026-12-05）的运行结果，位于 `results/provisional/`。**
+> 表格与图见 `docs/to_paper_writer.md` 第 1–2 节；写正文时按该文件第 4 节避开雷区。
+> 摘要与 §7–§8 的占位数字尚未按最终表更新，取数一律以 `results/provisional/tables/` 为准。
 
 ---
 
@@ -32,12 +32,18 @@ range. **Second**, we embed the energy model in a four-state dynamic system for
 fatigue, remaining charge, climbed elevation and travelled distance, solved with
 fourth-order Runge–Kutta and bisection event location. On a 4.0 km, 1023 m
 stair-heavy profile, a 65 kg tourist with a 2 kg battery reaches the summit in
-189.6 min with a 2.0× energy margin and a final fatigue of 0.56, whereas a 75 kg
-rescue worker carrying 18 kg finishes with a peak knee torque of 130.5 N·m, i.e.
-1.09 times the 120 N·m safety limit. **Third**, we quantify three risks — depletion
+189.6 min with a 2.5× energy margin and a final fatigue of 0.59, whereas a 75 kg
+rescue worker carrying 18 kg finishes in 204.6 min with a peak knee torque of
+96.2 N·m, i.e. 0.80 times the 120 N·m limit but with a 10.5% Monte-Carlo
+probability of exceeding it once parameter uncertainty is included. **Third**, we quantify three risks — depletion
 with passive overload, gait-phase mismatch, and joint-torque overload — on the same
-trajectories and show that the dominant risk *reverses* between the two user
-groups: tourists are limited by energy logistics, rescue personnel by joint safety.
+trajectories. Gait-phase mismatch dominates by probability for both groups, because
+that probability is set by the assumed phase-error distribution rather than by
+physics; the physically discriminating hazard is joint-torque overload, which is
+negligible for tourists (0.58× the limit) but yields a 10.5% exceedance
+probability for loaded rescue personnel. Depletion never occurs at the tested
+battery sizes (1–4 kg), so it is reported as a low-probability, high-consequence
+boundary case rather than a live risk.
 **Fourth**, we design a state-aware assist policy and co-optimise it with battery
 mass, comparing the joint optimum against two hierarchical solution orders; a
 cost–benefit model then converts the physical results into per-trip cost, benefit–
@@ -262,7 +268,7 @@ progressively more conservative than Minetti (+16% at 30°), so steep-segment
 conclusions are reported as intervals rather than point values.
 
 **Net benefit of assistance.** At realistic stair speeds (0.25–0.5 m/s, 18–26°) the
-device saves 4–7% of the user's metabolic power, at the cost of 45–60 W of
+device saves a few percent of the user's metabolic power, at the cost of 45–60 W of
 electrical draw. This sits at the lower edge of the 7–20% reported for 2–3 kg hip
 exosuits [@ding2016; @ishmael2021], and the gap is explained by the parameters of
 this problem itself: a 4.5 kg frame plus a 1–4 kg battery imposes a mass penalty of
@@ -306,10 +312,10 @@ not change the stopping reason (Table 2, §9).
 **Table 2** and **Figure 4** [F4: fig_q2_trajectories.png]. All entries are placeholder
 values from the reference implementation `[P]`.
 
-| Scenario | Battery | Stop reason | Time (min) | Max elevation (m) | Final F | Charge left |
+| Scenario | Battery | Stop reason | Time (min) | Max elevation (m) | Final F | Energy used |
 |---|---|---|---|---|---|---|
-| Tourist | 2.0 kg, 360 Wh | summit reached | 189.6 | 1023.1 | 0.56 | 216 Wh |
-| Rescue | 3.0 kg, 540 Wh | summit reached | 191.9 | 1023.1 | 0.63 | 354 Wh |
+| Tourist (65 kg / 2 kg) | 2.0 kg | summit reached | 189.6 | 1023.2 | 0.59 | 88.0 Wh |
+| Rescue (75 kg / 18 kg) | 2.0 kg | summit reached | 204.6 | 1023.2 | 0.52 | 115.3 Wh |
 
 Neither limit binds under the reference specification, which shifts the question to
 *battery sizing*: **Figure 5** [F5: fig_q2_battery_sweep.png] shows that a 1.0 kg
@@ -346,10 +352,10 @@ weighting; the three are never summed in their native units.
 
 All entries are placeholder values from the reference implementation `[P]`.
 
-| Scenario | σ1 (energy margin) | R2 indicator | Peak τ_net | Dominant risk |
+| Scenario | Energy margin | R2 event (δ=0.08) | Peak τ_net | Monte-Carlo dominant risk |
 |---|---|---|---|---|
-| Tourist (65 kg, 2 kg) | 2.00 | 0.20 | 94.0 N·m (0.78× limit) | R1 — energy logistics |
-| Rescue (75 kg, 18 kg) | 2.69 | 0.20 | 130.5 N·m (1.09× limit) | R3 — joint overload |
+| Tourist (65 kg, 2 kg) | 2.50 | 0 (δ < δ_crit) | 69.3 N·m (0.58× limit) | R2 (P=0.63), R3 (P=0.00) |
+| Rescue (75 kg, 18 kg) | 1.67 | 0 (δ < δ_crit) | 96.2 N·m (0.80× limit) | R2 (P=0.63), R3 (P=0.105) |
 
 The reversal is structural rather than incidental: the tourist's constraint scales
 with battery mass and assist power, the rescue worker's with carried mass and slope,

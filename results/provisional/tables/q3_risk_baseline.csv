@@ -1,3 +1,3 @@
-﻿scenario,r1_depleted,r1_energy_margin,r1_passive_overload,r2_extra_power_w,r2_index,r3_peak_torque_nm,r3_exceedance,composite
-tourist,0.0,2.0017,0.0631,15.5,0.2,93.99,0.7832,0.4165
-rescue,0.0,2.6894,0.0524,13.77,0.2,130.46,1.0872,0.4877
+﻿scenario,r1_depleted,r1_energy_margin,r1_passive_overload,r2_mismatch_event,r2_severity,r3_peak_torque_nm,r3_exceedance,composite
+tourist,0.0,2.4974,0.0631,0.0,0.58,69.25,0.5771,0.1154
+rescue,0.0,1.6707,0.0454,0.0,0.5779,96.15,0.8013,0.2404

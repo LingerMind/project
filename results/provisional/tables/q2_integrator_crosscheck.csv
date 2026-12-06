@@ -1,7 +1,7 @@
 ﻿terrain,dt_s,scipy_reason,rk4_reason,scipy_time_min,rk4_time_min,time_dev_min,scipy_H_m,rk4_H_m,elev_dev_m,scipy_steps,rk4_steps,scenario
-baseline,2.0,fatigue_limit,fatigue_limit,76.3294,76.3317,0.0023,560.776,560.777,0.002,129,231,tourist
-baseline,1.0,fatigue_limit,fatigue_limit,76.3294,76.3296,0.0002,560.776,560.777,0.001,129,460,tourist
-baseline,0.5,fatigue_limit,fatigue_limit,76.3294,76.3307,0.0013,560.776,560.774,0.002,129,918,tourist
-steep,2.0,fatigue_limit,fatigue_limit,74.2743,74.274,0.0003,548.28,548.282,0.001,113,225,tourist
-steep,1.0,fatigue_limit,fatigue_limit,74.2743,74.2733,0.001,548.28,548.285,0.004,113,448,tourist
-steep,0.5,fatigue_limit,fatigue_limit,74.2743,74.2744,0.0001,548.28,548.28,0.0,113,894,tourist
+baseline,2.0,fatigue_limit,fatigue_limit,75.1079,75.1103,0.0025,552.622,552.625,0.003,132,228,tourist
+baseline,1.0,fatigue_limit,fatigue_limit,75.1079,75.1081,0.0002,552.622,552.623,0.001,132,453,tourist
+baseline,0.5,fatigue_limit,fatigue_limit,75.1079,75.1092,0.0013,552.622,552.62,0.001,132,904,tourist
+steep,2.0,fatigue_limit,fatigue_limit,72.8225,72.8222,0.0003,536.62,536.621,0.002,108,221,tourist
+steep,1.0,fatigue_limit,fatigue_limit,72.8225,72.8214,0.001,536.62,536.624,0.005,108,439,tourist
+steep,0.5,fatigue_limit,fatigue_limit,72.8225,72.8225,0.0001,536.62,536.62,0.0,108,876,tourist

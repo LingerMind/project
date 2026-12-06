@@ -38,7 +38,7 @@ class TestConfig(unittest.TestCase):
     def test_all_params_have_metadata(self):
         for r in self.cfg.params.to_rows():
             self.assertTrue(r["unit"], f"{r['id']} has no unit")
-            self.assertIn(r["type"], {"given", "literature", "assumption", "decision"})
+            self.assertIn(r["type"], {"given", "literature", "derived", "assumption", "decision", "numerical"})
             self.assertTrue(r["source"], f"{r['id']} has no source")
 
     def test_scenario_refs_resolved(self):

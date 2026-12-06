@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Callable, Dict
+from typing import Any, Callable, Dict, Optional
+
+from ..config import Params, load_params
+from . import risks
 
 
 @dataclass(frozen=True)
@@ -11,7 +14,6 @@ class PolicyParams:
     u_max: float = 0.85
     fatigue_soft: float = 0.45
     soc_soft: float = 0.25
-    u_min: float = 0.0
 
 
 def constant(level: float) -> Callable[..., float]:
@@ -36,9 +38,27 @@ def state_aware(params: PolicyParams = PolicyParams()) -> Callable[..., float]:
             u *= max(1.0 - 0.6 * (f - pp.fatigue_soft) / max(1.0 - pp.fatigue_soft, 1e-6), 0.4)
         if soc < pp.soc_soft:
             u *= max(soc / pp.soc_soft, 0.0)
-        return float(min(max(u, pp.u_min), 1.0))
+        return float(min(max(u, 0.0), 1.0))
 
     return policy
+
+
+def with_torque_limit(policy: Callable[..., float], m_body: float, load_kg: float,
+                      terrain, p: Optional[Params] = None) -> Callable[..., float]:
+    p = p or load_params()
+    cache: Dict[int, float] = {}
+
+    def guarded(theta: float, f: float, soc: float, s: float) -> float:
+        u = float(policy(theta, f, soc, s))
+        key = id(terrain.at(s))
+        cap = cache.get(key)
+        if cap is None:
+            seg = terrain.at(s)
+            cap = risks.torque_limit_assist(theta, m_body, load_kg, seg.step_fraction, p)
+            cache[key] = cap
+        return float(min(max(u, 0.0), cap, 1.0))
+
+    return guarded
 
 
 def make_policy(name: str, **kwargs) -> Callable[..., float]:
@@ -50,7 +70,7 @@ def make_policy(name: str, **kwargs) -> Callable[..., float]:
     if name == "state_aware":
         return state_aware(PolicyParams(**kwargs))
     if name == "mpc":
-        raise NotImplementedError("MPC is a P2 item (after 12/5 P0/P1 closure)")
+        raise NotImplementedError("MPC is a P2 item and is not implemented")
     raise ValueError(f"unknown policy {name!r}")
 
 

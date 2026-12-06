@@ -3,7 +3,7 @@ g,g,重力加速度,9.80665,m/s^2,literature,CODATA / ISO 80000-3 标准重力�
 o2_energy_equivalent,e_O2,氧气热当量,20.1,J/ml,literature,ACSM's Guidelines for Exercise Testing and Prescription (RER≈0.96 时 20.1 J/ml O2),19.6,21.1,Q1;Q2
 m_body_tourist,M_T,观光游客参考体重,65.0,kg,given,题目参数表: 使用者参考体重 观光 65 kg,55.0,80.0,Q1;Q2;Q3;Q4
 m_body_rescue,M_R,救援人员参考体重,75.0,kg,given,题目参数表: 使用者参考体重 救援 75 kg,65.0,90.0,Q1;Q2;Q3;Q4
-rmr_w_per_kg,B,人体静息代谢率,1.2,W/kg,given,题目参数表: 人体静息代谢率 1.2 W/kg,1.0,1.4,Q1;Q2
+rmr_w_per_kg,B,人体静息代谢率,1.2,W/kg,given,"题目参数表 1.2 W/kg; Q1 静息项 P_rest 的唯一来源(ACSM 3.5 仅作量纲自检, 不重复计入)",1.0,1.4,Q1;Q2
 load_tourist,L_T,观光游客随身负重,2.0,kg,given,题目参数表: 观光游客平均负重 2 kg,1.0,6.0,Q1;Q2;Q3;Q4
 load_rescue,L_R,救援人员随身负重,18.0,kg,given,题目参数表: 救援人员平均负重 18 kg,12.0,25.0,Q1;Q2;Q3;Q4
 acsm_rest,a0,ACSM 方程静息项,3.5,ml/(kg*min),literature,"ACSM 步行方程 VO2 = 3.5 + 0.1 v + 1.8 v G  (v: m/min, G: 小数坡度)",3.5,3.5,Q1
@@ -16,14 +16,14 @@ pandolf_c4,p4,Pandolf 坡度项系数,0.35,W*s/(kg*m*percent),literature,同上,
 pandolf_terrain_eta,eta_t,Pandolf 地面修正系数,1.1,-,assumption,"Pandolf 原文地面因子表(硬土路面 1.1); 景区石阶/土路取 1.1, 敏感性 1.0-1.3",1.0,1.3,Q1
 minetti_coeffs,c_M,Minetti 单位距离能量代价多项式系数 (i^5..i^0),"[155.4, -30.4, -43.3, 46.3, 19.5, 3.6]",J/(kg*m),literature,"Minetti et al. (2002), J Appl Physiol 93(3):1039-1046; C(i)=sum(c_k i^k), i=tan(theta)",,,Q1
 step_height_reference,h_ref,参考台阶高度,0.15,m,assumption,"景区石阶常见踢面高度 0.12-0.18 m, 取中值; GB 50096 住宅楼梯踢面上限 0.175 m 作旁证",0.1,0.2,Q1
-step_penalty_coeff,c_s,台阶附加能耗系数,0.3,-,assumption,"台阶使蹬伸做功失去部分弹性回弹, 等同坡度项放大 30%; 无实测, 敏感性 0.10-0.50",0.1,0.5,Q1;Q2
+step_penalty_coeff,c_s,台阶附加能耗系数,0.3,-,assumption,"定性依据: 短楼梯登阶代谢功率约为平地 3 倍(Minetti 2020, air.unimi.it/2434/772018); 数值为假设, 仅放大 ACSM 代谢坡度项, 敏感性 0.1-0.5",0.1,0.5,Q1;Q2
 step_fraction_default,f_s,默认台阶覆盖率(路段内有台阶的比例),0.0,-,assumption,"由 data/terrain_scenarios_synthetic.csv 分段给定, 此值为缺省; 0 表示纯土路/石面坡道",0.0,1.0,Q1;Q2
 m_exo_body,m_x,外骨骼本体自重(不含电池),4.5,kg,given,题目参数表: 外骨骼本体自重 4.5 kg,3.5,6.0,Q1;Q2;Q3;Q4
 eta_mech,eta_m,外骨骼机电总效率(电池电能->下肢机械输出),0.62,-,given,"题目参数表: 0.55-0.70, 取中值 0.62 作基准, 区间作敏感性",0.55,0.7,Q1;Q2;Q3;Q4
-p_assist_rated,P_max,额定机械助力功率(双腿合计),200.0,W,assumption,"髋部双电机峰值机械功率 150-250 W; 取 200 W, 与 alpha_grav 联合使代谢下降落在文献 5-15% 区间",100.0,300.0,Q1;Q2;Q3;Q4
-chi_metabolic_replacement,chi,机械功替代代谢功率的折算比例,1.8,J_met/J_mech,assumption,"人体肌肉正功效率约 25-30%, 故替代 1 J 关节正功可省 3-4 J 代谢, 扣除协同收缩/再分配损失取 1.8; 区间 1.2-3.0",1.2,3.0,Q1;Q2;Q3;Q4
+p_assist_rated,P_max,额定机械助力功率(双腿合计),200.0,W,assumption,"工程假设(髋部双电机); 文献只报代谢节省不报额定功率(Luo 2024, doi:10.1038/s41586-024-07382-4), 取 200 W",100.0,300.0,Q1;Q2;Q3;Q4
+chi_metabolic_replacement,chi,机械功替代代谢功率的折算比例,1.8,J_met/J_mech,assumption,"肌肉正功效率约 25%(Minetti 2002, doi:10.1152/japplphysiol.01177.2001)给出 chi 理论上限约 4, 扣除协同收缩与再分配损失取 1.8; 与 Sawicki 2020 (doi:10.1186/s12984-020-00663-9) 髋助力节省 9.3-19.8% 反推区间 1.2-3.0",1.2,3.0,Q1;Q2;Q3;Q4
 max_saving_fraction,s_max,代谢节省比例上限,0.35,-,assumption,软体外骨骼/刚性外骨骼文献报道 5-25% 代谢下降; 留裕度取 0.35 为硬上限,0.2,0.45,Q1;Q2;Q4
-alpha_grav,alpha_g,外骨骼可分担的重力做功比例,0.45,-,assumption,"髋伸助力可覆盖上坡重力做功的 30-60%(其余由膝踝与躯干承担); 取 0.45, 与 P_max 共同构成助力上限",0.25,0.65,Q1;Q2;Q4
+alpha_grav,alpha_g,外骨骼可分担的重力做功比例,0.45,-,assumption,"无分担比例实测; 用 Sawicki 2020 (doi:10.1186/s12984-020-00663-9) 髋助力代谢节省 9.3-19.8% 约束得 0.25-0.65, 取 0.45",0.25,0.65,Q1;Q2;Q4
 kappa_load_transfer,kappa,设备自重有效承载系数,0.65,-,assumption,"髋部绑缚结构把部分自重经骨盆/腿传递至地面, 近端质量代谢代价低于远端; 取 0.65",0.6,1.0,Q1;Q2;Q3
 p_electronics_idle,P_idle,外骨骼待机电子功耗(传感/控制/显示),5.0,W,assumption,"IMU+MCU+显示模块 3-8 W; 取 5 W, 只要开机就消耗, 与助力档位无关",3.0,8.0,Q2;Q4
 eta_gait,eta_g,步态匹配度(1=完全同步),0.9,-,assumption,"商用外骨骼步态相位识别误差 5-15% 周期; 基准 0.90, Q3 作为随机变量",0.7,1.0,Q1;Q2;Q3;Q4
@@ -32,11 +32,11 @@ battery_mass,m_b,电池质量(Q4 核心决策变量),2.0,kg,decision,题目参�
 battery_usable_fraction,SoC_0,电池可用电量比例(放电深度),0.9,-,assumption,"锂电保留 10% SOC 以保护寿命, 且低温衰减; 区间 0.85-0.95",0.85,0.95,Q2;Q4
 battery_round_trip,eta_b,电池放电效率,0.95,-,assumption,18650/21700 电池组放电效率 0.93-0.97,0.93,0.97,Q2;Q4
 fatigue_accum,c_f,疲劳累积系数,0.008,1/min,given,题目参数表: 0.008 /min (疲劳随持续运动累积),0.005,0.012,Q2;Q3;Q4
-fatigue_recovery,c_r,疲劳恢复系数(休息时),0.045,1/min,assumption,"坐姿休息时力量能力以约 15 min 半衰期恢复, c_r=ln2/15≈0.046; 区间 0.020-0.080",0.02,0.08,Q2;Q3;Q4
+fatigue_recovery,c_r,疲劳恢复系数(休息时),0.045,1/min,assumption,"恢复为多相过程(Carroll 2017, doi:10.1152/japplphysiol.00775.2016; Sahlin & Ren 1989, doi:10.1152/jappl.1989.67.2.648)仅支持定性; 半衰期 15 min 无直接值, c_r=ln2/15=0.046, 最高优先级敏感性",0.02,0.08,Q2;Q3;Q4
 intensity_reference,phi_ref,疲劳累积的强度归一化基准,6.0,W/kg,assumption,以 6 W/kg 代谢率为 '1 单位强度'(约 60-65% VO2max); phi = (P_met/M)/phi_ref,4.0,8.0,Q2;Q3
 fatigue_limit,F_max,疲劳上限(停止阈值),1.0,-,given,"归一化疲劳 F in [0,1], 1 为耐受上限(题目: 疲劳达到上限即停止)",0.85,1.0,Q2;Q3;Q4
 fatigue_initial,F_0,初始疲劳状态,0.05,-,assumption,游客到达山门时已有轻度体力消耗; 区间 0.0-0.15,0.0,0.15,Q2;Q3;Q4
-beta_fatigue_energy,beta_F,疲劳对代谢功率的放大系数,0.45,-,assumption,F=1 时同一动作代谢代价上升约 45%(募集快肌纤维、协同收缩增加); 区间 0.2-0.7,0.2,0.7,Q1;Q2;Q3;Q4
+beta_fatigue_energy,beta_F,疲劳对代谢功率的放大系数,0.45,-,assumption,"运动疲劳后净代谢功率 +14%(Kao 2023, doi:10.1016/j.jbiomech.2023.111688); F=1 时放大 45% 为上限推断, 区间 0.2-0.7",0.2,0.7,Q1;Q2;Q3;Q4
 rest_trigger_fatigue,F_rest,触发休息的疲劳阈值,0.6,-,decision,"规则型休息策略参数, Q4 与助力策略联合优化",0.4,0.8,Q2;Q4
 rest_duration,t_rest,单次休息时长,5.0,min,decision,景区实际休息 3-10 min; 基准 5 min,2.0,10.0,Q2;Q4
 rest_recovery_efficiency,r_rest,休息恢复有效系数(静坐 vs 完全平卧),1.0,-,assumption,"坐姿休息的恢复速率按完全恢复折算, 取 1.0; 区间 0.7-1.0",0.7,1.0,Q2;Q4
@@ -49,13 +49,14 @@ tobler_v_max,v_T,Tobler 徒步速度函数的速度尺度,6.0,km/h,literature,"T
 tobler_decay,k_T,Tobler 速度衰减系数,3.5,-,literature,同上,3.3,3.7,Q1;Q2;Q4
 speed_floor,v_floor,步速下限(防数值奇异),0.15,m/s,assumption,"极陡段仍可缓慢挪动; 低于此值视为不可通行, 由模型给出警告",0.05,0.3,Q2
 trail_length,S_total,基准山道总长(沿坡面),4000.0,m,assumption,"构造的情景剖面总长, 非实测; 见 data/terrain_scenarios_synthetic.csv",1500.0,6000.0,Q2;Q3
-target_elevation,H_target,目标攀登高程(山顶),1023.0,m,assumption,"由 baseline 剖面累加 L*sin(theta)=1023.3 m 得到, 用于 Q3 断电风险判定",400.0,1600.0,Q2;Q3
+target_elevation,H_target,目标攀登高程(山顶),1023.0,m,assumption,"由合成 baseline 剖面累加 L*sin(theta)=1023.2 m 得到; 合成数据, 非实测",400.0,1600.0,Q2;Q3
 torque_limit,tau_lim,下肢关节安全力矩上限,120.0,N*m,given,题目参数表: 下肢关节安全力矩上限 120 N*m,100.0,140.0,Q3;Q4
-knee_torque_coeff,k_tau,膝关节峰值净力矩系数,3.2,(N*m)/(kg*sin_deg),literature,"上台阶时膝伸峰值力矩约 1.4 N*m/kg, tau=k_tau*(M+L)*sin(theta) 反解 k_tau=1.4/sin26=3.2; 区间 2.5-4.5",2.5,4.5,Q3
+knee_torque_flat,k0,平地膝屈曲峰值力矩(单位体重),0.5,N*m/kg,literature,"平地步行膝屈曲峰值力矩 0.41-0.67 N*m/kg 的多研究汇总, 取中值; Applied Bionics and Biomechanics 2020:7451683 (PMC7160724 Table 2)",0.41,0.67,Q3;Q4
+knee_torque_slope,k1,上坡膝力矩坡度增益(单位体重),0.8,N*m/kg,assumption,"上坡膝力矩随坡度显著增加(Strutzenberger 2017, Gait & Posture, doi:10.1016/j.gaitpost.2017.02.013)但无统一定量值; 数值为假设, 必做敏感性",0.4,1.5,Q3;Q4
+knee_torque_step,k2,登阶膝力矩增量(单位体重),0.66,N*m/kg,derived,"Costigan 2002 (Gait & Posture, PMID 12127184) 登阶膝屈曲峰值 1.16 N*m/kg 减去平地 k0=0.5 得 0.66",0.42,0.9,Q3;Q4
 exo_torque_share,s_tau,关节力矩分担比例(助力对净力矩的削减),0.4,-,assumption,"外骨骼承担关节峰值力矩的 30-50%; 取 0.4, 并与 u 相乘",0.25,0.55,Q3;Q4
 gait_phase_error,delta_phi,助力相位误差(占步态周期比例),0.08,-,assumption,"IMU 步态识别延迟 60-120 ms, 步态周期 ~1.1 s -> 0.05-0.11; 基准 0.08",0.02,0.2,Q3
 gait_phase_reference,d_ref,参考相位误差(用于归一化冲击能耗),0.1,-,assumption,取 0.10 步态周期(约 110 ms)作为单位相位误差基准,0.05,0.15,Q3
-gait_impact_coeff,c_g,相位失配引起的附加冲击能耗系数,0.25,-,assumption,相位误差 0.1 周期时附加能耗约为助力机械功的 25%; 待文献标定,0.1,0.5,Q3
 cost_exo_unit,C_x,单套外骨骼采购成本,8000.0,CNY,assumption,"公开报道的景区租赁型助力外骨骼售价 5000-15000 元/套; 基准 8000, 低/中/高情景 5000/8000/15000",5000.0,15000.0,Q4
 cost_battery_per_wh,C_b,电池单位能量成本,1.2,CNY/Wh,assumption,"动力锂电 pack 约 0.8-1.5 元/Wh(非市场报价, 情景假设)",0.8,1.5,Q4
 cost_maintenance_ratio,r_m,年维护成本占采购成本比例,0.12,1/year,assumption,含清洁、紧固件、绑带、传感器校准; 情景假设 0.08-0.18,0.08,0.18,Q4
@@ -64,5 +65,13 @@ device_life_years,T_life,设备折旧年限,3.0,year,assumption,租赁设备 3 �
 trips_per_device_day,n_trip,单台设备日均服务人次,4.0,1/day,assumption,旺季循环周转 3-6 人次/台/日,2.0,6.0,Q4
 operating_days,N_day,年运营天数,300.0,day/year,assumption,山地景区全年可运营 280-320 天(扣除极端天气),250.0,330.0,Q4
 ticket_benefit_per_trip,B_trip,单次服务收益(租金或等效支付意愿),40.0,CNY,assumption,景区租赁定价 30-60 元/次; 基准 40,30.0,60.0,Q4
-dt_integration,dt,积分步长,1.0,s,assumption,RK4 固定步长 1 s; 12/6 前做 0.1/0.5/1/2 s 步长稳定性检验,0.1,2.0,Q2;Q3
-random_seed,seed,全局随机种子,20251202,-,assumption,"团队约定: 所有 Monte Carlo 结果必须记录种子, 保证可复现",0,2147483647,Q3;Q4
+obj_w_success,w_S,目标权重-登顶成功率,1.0,-,decision,Q4 政策权重: 登顶率为主目标; 与 w_T/w_E/w_R/w_C 共同归一,0.0,1.0,Q4
+obj_w_time,w_T,目标权重-用时,0.2,-,decision,Q4 政策权重: 控制行程时长,0.0,1.0,Q4
+obj_w_energy,w_E,目标权重-耗电,0.2,-,decision,Q4 政策权重: 控制电池消耗,0.0,1.0,Q4
+obj_w_risk,w_R,目标权重-综合风险,0.3,-,decision,"Q4 政策权重: 安全优先, 救援场景应上调",0.0,1.0,Q4
+obj_w_cost,w_C,目标权重-单次成本,0.25,-,decision,Q4 政策权重: 投放经济性,0.0,1.0,Q4
+obj_t_ref,T_ref,目标归一化-参考用时,240.0,min,numerical,"基准剖面全程用时量级, 仅作目标函数归一化",120.0,480.0,Q4
+obj_e_ref,E_ref,目标归一化-参考耗电,600.0,Wh,numerical,"参考电池规格(4 kg x 180 Wh/kg x 0.9)量级, 仅作归一化",200.0,800.0,Q4
+obj_c_ref,c_ref,目标归一化-参考单次成本,10.0,CNY,numerical,"基准单次服务成本量级, 仅作归一化",3.0,30.0,Q4
+dt_integration,dt,积分步长,1.0,s,numerical,RK4 固定步长 1 s; 已做 0.1/0.5/1/2 s 步长稳定性检验,0.1,2.0,Q2;Q3
+random_seed,seed,全局随机种子,20251202,-,numerical,"团队约定: 所有 Monte Carlo 结果必须记录种子, 保证可复现",0,2147483647,Q3;Q4

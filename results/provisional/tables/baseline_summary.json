@@ -1,18 +1,18 @@
 {
-  "parameter_version": "0.1.0-day1",
+  "parameter_version": "1.0.0",
   "q2": {
     "terrain_total_gain_m": 1023.2,
     "terrain_length_m": 4000.0,
     "scenarios": [
       {
         "stop_reason": "trail_reached",
-        "stop_time_min": 189.6346170192198,
-        "max_elevation_m": 1023.1443078559022,
+        "stop_time_min": 189.64118737263072,
+        "max_elevation_m": 1023.1895719028573,
         "distance_m": 4000.0,
-        "energy_used_wh": 107.938071725892,
+        "energy_used_wh": 88.0077134590071,
         "battery_depleted_at_min": null,
-        "metabolic_energy_kj": 5273.526352684868,
-        "mean_metabolic_power_w": 463.4813372137277,
+        "metabolic_energy_kj": 5357.5119424524155,
+        "mean_metabolic_power_w": 470.8463754347226,
         "n_events": 21,
         "cfg_m_body": 65.0,
         "cfg_load_kg": 2.0,
@@ -30,18 +30,18 @@
       },
       {
         "stop_reason": "trail_reached",
-        "stop_time_min": 191.87111990382425,
-        "max_elevation_m": 1023.149334197011,
+        "stop_time_min": 204.6427312015996,
+        "max_elevation_m": 1023.1988041515267,
         "distance_m": 4000.0,
-        "energy_used_wh": 131.72874244288516,
+        "energy_used_wh": 115.25175169446993,
         "battery_depleted_at_min": null,
-        "metabolic_energy_kj": 7295.789594933023,
-        "mean_metabolic_power_w": 633.7404676109369,
+        "metabolic_energy_kj": 7242.752497011092,
+        "mean_metabolic_power_w": 589.8696763284206,
         "n_events": 27,
         "cfg_m_body": 75.0,
         "cfg_load_kg": 18.0,
-        "cfg_v_command": 0.95,
-        "cfg_battery_mass": 3.0,
+        "cfg_v_command": 1.0,
+        "cfg_battery_mass": 2.0,
         "cfg_F0": 0.05,
         "cfg_model": "acsm",
         "cfg_terrain": "baseline",
@@ -49,7 +49,7 @@
         "cfg_terrain_total": 4000.0,
         "cfg_rest_mode": "fatigue_triggered",
         "scenario": "rescue",
-        "battery_mass_kg": 3.0,
+        "battery_mass_kg": 2.0,
         "terrain_gain_m": 1023.2
       }
     ],
@@ -57,24 +57,24 @@
       {
         "scenario": "tourist",
         "r1_depleted": 0.0,
-        "r1_energy_margin": 2.0017,
+        "r1_energy_margin": 2.4974,
         "r1_passive_overload": 0.0631,
-        "r2_extra_power_w": 15.5,
-        "r2_index": 0.2,
-        "r3_peak_torque_nm": 93.99,
-        "r3_exceedance": 0.7832,
-        "composite": 0.4165
+        "r2_mismatch_event": 0.0,
+        "r2_severity": 0.58,
+        "r3_peak_torque_nm": 69.25,
+        "r3_exceedance": 0.5771,
+        "composite": 0.1154
       },
       {
         "scenario": "rescue",
         "r1_depleted": 0.0,
-        "r1_energy_margin": 2.6894,
-        "r1_passive_overload": 0.0524,
-        "r2_extra_power_w": 13.77,
-        "r2_index": 0.2,
-        "r3_peak_torque_nm": 130.46,
-        "r3_exceedance": 1.0872,
-        "composite": 0.4877
+        "r1_energy_margin": 1.6707,
+        "r1_passive_overload": 0.0454,
+        "r2_mismatch_event": 0.0,
+        "r2_severity": 0.5779,
+        "r3_peak_torque_nm": 96.15,
+        "r3_exceedance": 0.8013,
+        "composite": 0.2404
       }
     ],
     "battery_sweep": [
@@ -84,7 +84,7 @@
         "time_min": 189.6,
         "max_elevation_m": 1023.1,
         "stop_reason": "trail_reached",
-        "soc_end": 54.9
+        "soc_end": 66.6
       },
       {
         "battery_mass_kg": 1.5,
@@ -92,15 +92,15 @@
         "time_min": 189.6,
         "max_elevation_m": 1023.2,
         "stop_reason": "trail_reached",
-        "soc_end": 135.5
+        "soc_end": 143.2
       },
       {
         "battery_mass_kg": 2.0,
         "energy_wh": 360.0,
         "time_min": 189.6,
-        "max_elevation_m": 1023.1,
+        "max_elevation_m": 1023.2,
         "stop_reason": "trail_reached",
-        "soc_end": 216.1
+        "soc_end": 219.8
       },
       {
         "battery_mass_kg": 2.5,
@@ -108,31 +108,31 @@
         "time_min": 189.6,
         "max_elevation_m": 1023.2,
         "stop_reason": "trail_reached",
-        "soc_end": 296.6
+        "soc_end": 296.4
       },
       {
         "battery_mass_kg": 3.0,
         "energy_wh": 540.0,
-        "time_min": 189.6,
+        "time_min": 194.6,
         "max_elevation_m": 1023.2,
         "stop_reason": "trail_reached",
-        "soc_end": 377.2
+        "soc_end": 373.0
       },
       {
         "battery_mass_kg": 3.5,
         "energy_wh": 630.0,
-        "time_min": 189.6,
+        "time_min": 194.6,
         "max_elevation_m": 1023.2,
         "stop_reason": "trail_reached",
-        "soc_end": 457.8
+        "soc_end": 449.6
       },
       {
         "battery_mass_kg": 4.0,
         "energy_wh": 720.0,
-        "time_min": 189.6,
-        "max_elevation_m": 1023.2,
+        "time_min": 194.6,
+        "max_elevation_m": 1023.1,
         "stop_reason": "trail_reached",
-        "soc_end": 538.4
+        "soc_end": 526.2
       }
     ]
   },

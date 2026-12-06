@@ -205,7 +205,8 @@ def q2_runs(cfg: Config, log: RunLog) -> Dict[str, Any]:
         risk_rows.append(rep.to_row())
         log.info(
             f"Q3 {key}: R1 depleted={rep.r1_depleted:.0f} margin={rep.r1_energy_margin:.2f} "
-            f"R2={rep.r2_index:.3f} R3 peak={rep.r3_peak_torque_nm:.1f} Nm "
+            f"R2 event={rep.r2_mismatch_event:.0f} sev={rep.r2_severity:.2f} "
+            f"R3 peak={rep.r3_peak_torque_nm:.1f} Nm "
             f"({rep.r3_exceedance:.2f}x limit)"
         )
 

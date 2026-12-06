@@ -1,7 +1,7 @@
 meta:
-  version: "0.1.0-day1"
-  date: "2025-12-02"
-  frozen: false
+  version: "1.0.0"
+  date: "2026-12-05"
+  frozen: true
   owner: "A(建模) 维护, B 只读消费"
   change_policy: "任何数值变更须在 docs/model_change_log.md 留痕并升级版本号"
 
@@ -53,7 +53,7 @@ parameters:
     value: 1.2
     unit: W/kg
     type: given
-    source: "题目参数表: 人体静息代谢率 1.2 W/kg"
+    source: "题目参数表 1.2 W/kg; Q1 静息项 P_rest 的唯一来源(ACSM 3.5 仅作量纲自检, 不重复计入)"
     range: [1.0, 1.4]
     used_in: [Q1, Q2]
 
@@ -183,7 +183,7 @@ parameters:
     value: 0.30
     unit: "-"
     type: assumption
-    source: "台阶使蹬伸做功失去部分弹性回弹, 等同坡度项放大 30%; 无实测, 敏感性 0.10-0.50"
+    source: "定性依据: 短楼梯登阶代谢功率约为平地 3 倍(Minetti 2020, air.unimi.it/2434/772018); 数值为假设, 仅放大 ACSM 代谢坡度项, 敏感性 0.1-0.5"
     range: [0.10, 0.50]
     used_in: [Q1, Q2]
 
@@ -223,7 +223,7 @@ parameters:
     value: 200.0
     unit: W
     type: assumption
-    source: "髋部双电机峰值机械功率 150-250 W; 取 200 W, 与 alpha_grav 联合使代谢下降落在文献 5-15% 区间"
+    source: "工程假设(髋部双电机); 文献只报代谢节省不报额定功率(Luo 2024, doi:10.1038/s41586-024-07382-4), 取 200 W"
     range: [100.0, 300.0]
     used_in: [Q1, Q2, Q3, Q4]
 
@@ -233,7 +233,7 @@ parameters:
     value: 1.80
     unit: J_met/J_mech
     type: assumption
-    source: "人体肌肉正功效率约 25-30%, 故替代 1 J 关节正功可省 3-4 J 代谢, 扣除协同收缩/再分配损失取 1.8; 区间 1.2-3.0"
+    source: "肌肉正功效率约 25%(Minetti 2002, doi:10.1152/japplphysiol.01177.2001)给出 chi 理论上限约 4, 扣除协同收缩与再分配损失取 1.8; 与 Sawicki 2020 (doi:10.1186/s12984-020-00663-9) 髋助力节省 9.3-19.8% 反推区间 1.2-3.0"
     range: [1.20, 3.00]
     used_in: [Q1, Q2, Q3, Q4]
 
@@ -253,7 +253,7 @@ parameters:
     value: 0.45
     unit: "-"
     type: assumption
-    source: "髋伸助力可覆盖上坡重力做功的 30-60%(其余由膝踝与躯干承担); 取 0.45, 与 P_max 共同构成助力上限"
+    source: "无分担比例实测; 用 Sawicki 2020 (doi:10.1186/s12984-020-00663-9) 髋助力代谢节省 9.3-19.8% 约束得 0.25-0.65, 取 0.45"
     range: [0.25, 0.65]
     used_in: [Q1, Q2, Q4]
 
@@ -343,7 +343,7 @@ parameters:
     value: 0.045
     unit: 1/min
     type: assumption
-    source: "坐姿休息时力量能力以约 15 min 半衰期恢复, c_r=ln2/15≈0.046; 区间 0.020-0.080"
+    source: "恢复为多相过程(Carroll 2017, doi:10.1152/japplphysiol.00775.2016; Sahlin & Ren 1989, doi:10.1152/jappl.1989.67.2.648)仅支持定性; 半衰期 15 min 无直接值, c_r=ln2/15=0.046, 最高优先级敏感性"
     range: [0.020, 0.080]
     used_in: [Q2, Q3, Q4]
 
@@ -383,7 +383,7 @@ parameters:
     value: 0.45
     unit: "-"
     type: assumption
-    source: "F=1 时同一动作代谢代价上升约 45%(募集快肌纤维、协同收缩增加); 区间 0.2-0.7"
+    source: "运动疲劳后净代谢功率 +14%(Kao 2023, doi:10.1016/j.jbiomech.2023.111688); F=1 时放大 45% 为上限推断, 区间 0.2-0.7"
     range: [0.20, 0.70]
     used_in: [Q1, Q2, Q3, Q4]
 
@@ -513,7 +513,7 @@ parameters:
     value: 1023.0
     unit: m
     type: assumption
-    source: "由 baseline 剖面累加 L*sin(theta)=1023.3 m 得到, 用于 Q3 断电风险判定"
+    source: "由合成 baseline 剖面累加 L*sin(theta)=1023.2 m 得到; 合成数据, 非实测"
     range: [400.0, 1600.0]
     used_in: [Q2, Q3]
 
@@ -527,15 +527,35 @@ parameters:
     range: [100.0, 140.0]
     used_in: [Q3, Q4]
 
-  - id: knee_torque_coeff
-    symbol: k_tau
-    name_cn: 膝关节峰值净力矩系数
-    value: 3.2
-    unit: (N*m)/(kg*sin_deg)
+  - id: knee_torque_flat
+    symbol: k0
+    name_cn: 平地膝屈曲峰值力矩(单位体重)
+    value: 0.5
+    unit: N*m/kg
     type: literature
-    source: "上台阶时膝伸峰值力矩约 1.4 N*m/kg, tau=k_tau*(M+L)*sin(theta) 反解 k_tau=1.4/sin26=3.2; 区间 2.5-4.5"
-    range: [2.5, 4.5]
-    used_in: [Q3]
+    source: "平地步行膝屈曲峰值力矩 0.41-0.67 N*m/kg 的多研究汇总, 取中值; Applied Bionics and Biomechanics 2020:7451683 (PMC7160724 Table 2)"
+    range: [0.41, 0.67]
+    used_in: [Q3, Q4]
+
+  - id: knee_torque_slope
+    symbol: k1
+    name_cn: 上坡膝力矩坡度增益(单位体重)
+    value: 0.8
+    unit: N*m/kg
+    type: assumption
+    source: "上坡膝力矩随坡度显著增加(Strutzenberger 2017, Gait & Posture, doi:10.1016/j.gaitpost.2017.02.013)但无统一定量值; 数值为假设, 必做敏感性"
+    range: [0.4, 1.5]
+    used_in: [Q3, Q4]
+
+  - id: knee_torque_step
+    symbol: k2
+    name_cn: 登阶膝力矩增量(单位体重)
+    value: 0.66
+    unit: N*m/kg
+    type: derived
+    source: "Costigan 2002 (Gait & Posture, PMID 12127184) 登阶膝屈曲峰值 1.16 N*m/kg 减去平地 k0=0.5 得 0.66"
+    range: [0.42, 0.90]
+    used_in: [Q3, Q4]
 
   - id: exo_torque_share
     symbol: s_tau
@@ -565,16 +585,6 @@ parameters:
     type: assumption
     source: "取 0.10 步态周期(约 110 ms)作为单位相位误差基准"
     range: [0.05, 0.15]
-    used_in: [Q3]
-
-  - id: gait_impact_coeff
-    symbol: c_g
-    name_cn: 相位失配引起的附加冲击能耗系数
-    value: 0.25
-    unit: "-"
-    type: assumption
-    source: "相位误差 0.1 周期时附加能耗约为助力机械功的 25%; 待文献标定"
-    range: [0.10, 0.50]
     used_in: [Q3]
 
   - id: cost_exo_unit
@@ -657,13 +667,93 @@ parameters:
     range: [30.0, 60.0]
     used_in: [Q4]
 
+  - id: obj_w_success
+    symbol: w_S
+    name_cn: 目标权重-登顶成功率
+    value: 1.0
+    unit: "-"
+    type: decision
+    source: "Q4 政策权重: 登顶率为主目标; 与 w_T/w_E/w_R/w_C 共同归一"
+    range: [0.0, 1.0]
+    used_in: [Q4]
+
+  - id: obj_w_time
+    symbol: w_T
+    name_cn: 目标权重-用时
+    value: 0.20
+    unit: "-"
+    type: decision
+    source: "Q4 政策权重: 控制行程时长"
+    range: [0.0, 1.0]
+    used_in: [Q4]
+
+  - id: obj_w_energy
+    symbol: w_E
+    name_cn: 目标权重-耗电
+    value: 0.20
+    unit: "-"
+    type: decision
+    source: "Q4 政策权重: 控制电池消耗"
+    range: [0.0, 1.0]
+    used_in: [Q4]
+
+  - id: obj_w_risk
+    symbol: w_R
+    name_cn: 目标权重-综合风险
+    value: 0.30
+    unit: "-"
+    type: decision
+    source: "Q4 政策权重: 安全优先, 救援场景应上调"
+    range: [0.0, 1.0]
+    used_in: [Q4]
+
+  - id: obj_w_cost
+    symbol: w_C
+    name_cn: 目标权重-单次成本
+    value: 0.25
+    unit: "-"
+    type: decision
+    source: "Q4 政策权重: 投放经济性"
+    range: [0.0, 1.0]
+    used_in: [Q4]
+
+  - id: obj_t_ref
+    symbol: T_ref
+    name_cn: 目标归一化-参考用时
+    value: 240.0
+    unit: min
+    type: numerical
+    source: "基准剖面全程用时量级, 仅作目标函数归一化"
+    range: [120.0, 480.0]
+    used_in: [Q4]
+
+  - id: obj_e_ref
+    symbol: E_ref
+    name_cn: 目标归一化-参考耗电
+    value: 600.0
+    unit: Wh
+    type: numerical
+    source: "参考电池规格(4 kg x 180 Wh/kg x 0.9)量级, 仅作归一化"
+    range: [200.0, 800.0]
+    used_in: [Q4]
+
+  - id: obj_c_ref
+    symbol: c_ref
+    name_cn: 目标归一化-参考单次成本
+    value: 10.0
+    unit: CNY
+    type: numerical
+    source: "基准单次服务成本量级, 仅作归一化"
+    range: [3.0, 30.0]
+    used_in: [Q4]
+
   - id: dt_integration
     symbol: dt
     name_cn: 积分步长
     value: 1.0
     unit: s
-    type: assumption
-    source: "RK4 固定步长 1 s; 12/6 前做 0.1/0.5/1/2 s 步长稳定性检验"
+    type: numerical
+    source: "RK4 固定步长 1 s; 已做 0.1/0.5/1/2 s 步长稳定性检验"
     range: [0.1, 2.0]
     used_in: [Q2, Q3]
 
@@ -672,7 +762,7 @@ parameters:
     name_cn: 全局随机种子
     value: 20251202
     unit: "-"
-    type: assumption
+    type: numerical
     source: "团队约定: 所有 Monte Carlo 结果必须记录种子, 保证可复现"
     range: [0, 2147483647]
     used_in: [Q3, Q4]

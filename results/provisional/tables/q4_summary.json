@@ -1,0 +1,90 @@
+{
+  "tourist": {
+    "joint": {
+      "battery_mass_kg": 1.0,
+      "policy": "state_aware",
+      "policy_params": {
+        "theta_on": 10.0,
+        "theta_full": 22.0,
+        "u_max": 0.6
+      },
+      "objective": 0.6674583921194168,
+      "metrics": {
+        "reached": 1.0,
+        "deficit_m": 0.05011884170960457,
+        "time_min": 194.63623871691377,
+        "energy_used_wh": 54.86756018279861,
+        "soc_end": 99.03243981720139,
+        "metabolic_kj": 5484.1108603403745,
+        "stop_reason": "trail_reached",
+        "risk_composite": 0.0,
+        "r3_exceedance": 0.6447113219467645,
+        "cost_per_trip": 6.082222222222222,
+        "battery_mass_kg": 1.0
+      }
+    },
+    "hier_battery_first": {
+      "battery_mass_kg": 1.0,
+      "objective": 0.6674583921194168
+    },
+    "hier_policy_first": {
+      "battery_mass_kg": 1.0,
+      "objective": 0.6674583921194168
+    },
+    "gap_battery_first": 0.0,
+    "gap_policy_first": 0.0,
+    "cost_per_trip_cny": 6.082222222222222,
+    "bcr_revenue_only": 6.576543660942638,
+    "fleet_50": {
+      "devices": 50,
+      "annual_cost": 364933.3333333333,
+      "annual_benefit": 2400000.0,
+      "annual_profit": 2035066.6666666667,
+      "payback_years": 0.20186070890388522
+    }
+  },
+  "rescue": {
+    "joint": {
+      "battery_mass_kg": 1.0,
+      "policy": "state_aware",
+      "policy_params": {
+        "theta_on": 10.0,
+        "theta_full": 22.0,
+        "u_max": 0.6
+      },
+      "objective": 0.6637491883228781,
+      "metrics": {
+        "reached": 1.0,
+        "deficit_m": 0.03202406921116108,
+        "time_min": 204.6362652158167,
+        "energy_used_wh": 40.99510532515754,
+        "soc_end": 112.90489467484247,
+        "metabolic_kj": 7522.7742682877815,
+        "stop_reason": "trail_reached",
+        "risk_composite": 0.0,
+        "r3_exceedance": 1.0,
+        "cost_per_trip": 6.082222222222222,
+        "battery_mass_kg": 1.0
+      }
+    },
+    "hier_battery_first": {
+      "battery_mass_kg": 1.0,
+      "objective": 0.6637491883228781
+    },
+    "hier_policy_first": {
+      "battery_mass_kg": 1.0,
+      "objective": 0.6637491883228781
+    },
+    "gap_battery_first": 0.0,
+    "gap_policy_first": 0.0,
+    "cost_per_trip_cny": 6.082222222222222,
+    "bcr_revenue_only": 6.576543660942638,
+    "fleet_50": {
+      "devices": 50,
+      "annual_cost": 364933.3333333333,
+      "annual_benefit": 2400000.0,
+      "annual_profit": 2035066.6666666667,
+      "payback_years": 0.20186070890388522
+    }
+  }
+}

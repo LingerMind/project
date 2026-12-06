@@ -30,10 +30,12 @@ def effective_grade(theta_deg: float, step_height: float, step_fraction: float, 
 
 def _acsm(m_body: float, m_move: float, v: float, g_eff: float, p: Params) -> tuple[float, float]:
     v_min = v * 60.0
-    e = p("o2_energy_equivalent")
-    vo2_rest = p("acsm_rest") * m_body
-    vo2_loco = (p("acsm_speed") + p("acsm_grade") * g_eff) * v_min * m_move
-    return (vo2_rest + vo2_loco) * e / 60.0, vo2_rest * e / 60.0
+    p_rest = p("rmr_w_per_kg") * m_body
+    p_loco = (
+        (p("acsm_speed") + p("acsm_grade") * g_eff)
+        * v_min * m_move * p("o2_energy_equivalent") / 60.0
+    )
+    return p_rest + p_loco, p_rest
 
 
 def _pandolf(m_body: float, m_move: float, v: float, theta_deg: float, p: Params) -> tuple[float, float]:
@@ -100,9 +102,7 @@ def power_breakdown(
     u = min(max(assist_level, 0.0), 1.0)
     p_mech = p_elec = p_save = 0.0
     if carrying_device and u > 0.0:
-        g_plain = grade_from_deg(theta_deg)
-        aug = (g_eff / g_plain) if g_plain > 1e-6 else 1.0
-        p_grav = m_move * p("g") * v_mps * math.sin(math.radians(theta_deg)) * aug
+        p_grav = m_move * p("g") * v_mps * math.sin(math.radians(theta_deg))
         p_mech = u * min(p("p_assist_rated"), p("alpha_grav") * p_grav) * p("eta_gait")
         p_elec = p_mech / p("eta_mech") + p("p_electronics_idle")
         p_save = min(

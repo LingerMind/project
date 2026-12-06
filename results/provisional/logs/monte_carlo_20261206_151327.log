@@ -1,0 +1,12 @@
+15:13:27 | run monte_carlo @ 20261206_151327
+15:13:27 |   python: 3.13.14
+15:13:27 |   numpy: 2.5.5
+15:13:27 |   platform: Windows-11-10.0.22631-SP0
+15:13:27 |   git: bb70e2a
+15:13:27 |   timestamp: 2026-12-06T15:13:27
+15:13:27 |   seed: see config/parameters.yaml: random_seed
+15:14:57 | tourist: n=200 seed=20251202 P(R1)=0.000 P(R2)=0.630 P(R3)=0.000 dominant=R3
+15:14:57 |   H* mean=1023.1 m P5-P95=[1023.0, 1023.1] reached=1.000
+15:16:28 | rescue: n=200 seed=20251202 P(R1)=0.000 P(R2)=0.630 P(R3)=0.105 dominant=R3
+15:16:28 |   H* mean=1023.1 m P5-P95=[1023.0, 1023.1] reached=1.000
+15:16:28 | -> tables/q3_monte_carlo_runs.csv, q3_monte_carlo_summary.json

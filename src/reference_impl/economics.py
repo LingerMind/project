@@ -35,10 +35,13 @@ def scenarios_from_params(p: Optional[Params] = None) -> Dict[str, CostScenario]
             revenue_per_trip=p("ticket_benefit_per_trip"),
         )
 
+    exo_range = p.range("cost_exo_unit")
+    bat_range = p.range("cost_battery_per_wh")
+    mnt_range = p.range("cost_maintenance_ratio")
     return {
-        "low": make("low", 5000.0, 0.8, 0.08),
+        "low": make("low", float(exo_range[0]), float(bat_range[0]), float(mnt_range[0])),
         "base": make("base", p("cost_exo_unit"), p("cost_battery_per_wh"), p("cost_maintenance_ratio")),
-        "high": make("high", 15000.0, 1.5, 0.18),
+        "high": make("high", float(exo_range[1]), float(bat_range[1]), float(mnt_range[1])),
     }
 
 

@@ -1,0 +1,22 @@
+15:12:26 | run baseline @ 20261206_151226
+15:12:26 |   python: 3.13.14
+15:12:26 |   numpy: 2.5.5
+15:12:26 |   platform: Windows-11-10.0.22631-SP0
+15:12:26 |   git: bb70e2a
+15:12:26 |   timestamp: 2026-12-06T15:12:26
+15:12:26 |   seed: see config/parameters.yaml: random_seed
+15:12:26 | parameter version 1.0.0
+15:12:26 | terrain: 21 segments over 4 profiles
+15:12:26 | Q1 sweep: 426 rows -> tables/q1_power_sweep.csv
+15:12:26 | Q1 cross-check: 39 rows -> tables/q1_model_crosscheck.csv
+15:12:27 | Q1 figures written (3 files)
+15:12:27 | baseline: length 4000 m, gain 1023.2 m
+15:12:27 | Q2 tourist: stop=trail_reached at 189.6 min, H=1023.2/1023 m, E_left=219.8 Wh, F_end=0.592
+15:12:28 | Q3 tourist: R1 depleted=0 margin=2.50 R2 event=0 sev=0.58 R3 peak=69.2 Nm (0.58x limit)
+15:12:29 | Q2 rescue: stop=trail_reached at 204.6 min, H=1023.2/1023 m, E_left=192.5 Wh, F_end=0.517
+15:12:29 | Q3 rescue: R1 depleted=0 margin=1.67 R2 event=0 sev=0.58 R3 peak=96.2 Nm (0.80x limit)
+15:12:34 | Q2 battery sweep written
+15:12:34 | Q4 cost preview [low]: CNY 4.80/trip, BCR(revenue only)=8.33
+15:12:34 | Q4 cost preview [base]: CNY 6.14/trip, BCR(revenue only)=6.51
+15:12:34 | Q4 cost preview [high]: CNY 9.57/trip, BCR(revenue only)=4.18
+15:12:34 | baseline summary -> tables/baseline_summary.json

@@ -1,0 +1,10 @@
+15:12:39 | run q4 @ 20261206_151239
+15:12:39 |   python: 3.13.14
+15:12:39 |   numpy: 2.5.5
+15:12:39 |   platform: Windows-11-10.0.22631-SP0
+15:12:39 |   git: bb70e2a
+15:12:39 |   timestamp: 2026-12-06T15:12:39
+15:12:39 |   seed: see config/parameters.yaml: random_seed
+15:13:02 | Q4 tourist: joint J=0.6294 (m_b=1.0, state_aware {'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.9}) gap_battery_first=0.0015 gap_policy_first=0.0007
+15:13:26 | Q4 rescue: joint J=0.5737 (m_b=1.0, state_aware {'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}) gap_battery_first=0.0000 gap_policy_first=0.0000
+15:13:26 | -> tables/q4_grid_all.csv, q4_summary.json, figures/fig_q4_pareto.png

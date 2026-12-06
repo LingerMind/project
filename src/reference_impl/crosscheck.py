@@ -65,7 +65,8 @@ def scipy_climb(m_body, load_kg, v_cmd, terrain, battery_mass=2.0, assist_level=
     if not HAVE_SCIPY:
         raise RuntimeError("scipy is not installed")
     p = p or load_params()
-    E0 = battery_mass * p("battery_energy_density") * p("battery_usable_fraction")
+    E0 = (battery_mass * p("battery_energy_density")
+          * p("battery_usable_fraction") * p("battery_round_trip"))
     rhs, events = climb_rhs_factory(
         m_body, load_kg, v_cmd, terrain, battery_mass, assist_level, model, p
     )

@@ -21,17 +21,6 @@ def constant_assist(level: float) -> AssistPolicy:
     return policy
 
 
-def rule_based_assist(trigger_theta: float = 8.0) -> AssistPolicy:
-    def policy(theta_deg: float, fatigue: float, soc: float, s: float) -> float:
-        if theta_deg < trigger_theta:
-            return 0.0
-        u = 0.85 if fatigue < 0.5 else 0.7
-        if soc < 0.25:
-            u *= max(soc, 0.0) / 0.25
-        return float(min(max(u, 0.0), 1.0))
-    return policy
-
-
 @dataclass
 class ClimbResult:
     t: np.ndarray
@@ -138,6 +127,7 @@ def simulate_climb(
         energy_0
         if energy_0 is not None
         else battery_mass * p("battery_energy_density") * p("battery_usable_fraction")
+        * p("battery_round_trip")
     )
     c_f, c_r = float(p("fatigue_accum")), float(p("fatigue_recovery"))
     r_rest = float(p("rest_recovery_efficiency"))
