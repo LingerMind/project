@@ -1,0 +1,5 @@
+﻿scenario,nominal_policy,joint_objective,joint_battery_kg,joint_policy,battery_first_objective,battery_first_battery_kg,policy_first_objective,gap_battery_first,gap_policy_first
+tourist,default=state_aware,0.66746,1.0,"state_aware {'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}",0.66746,1.0,0.66746,0.0,0.0
+tourist,default=constant0.5,0.66746,1.0,"state_aware {'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}",0.66746,1.0,0.66746,0.0,0.0
+rescue,default=state_aware,0.66375,1.0,"state_aware {'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}",0.66375,1.0,0.66375,0.0,0.0
+rescue,default=constant0.5,0.66375,1.0,"state_aware {'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}",0.66375,1.0,0.66375,0.0,0.0

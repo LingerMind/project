@@ -1,0 +1,15 @@
+﻿scenario,battery_mass_kg,usable_wh,energy_used_wh,energy_left_wh,energy_margin_ratio,trip_multiplier_before_depletion,stop_reason,max_elevation_m
+tourist,1.0,153.9,87.3,66.6,0.762,1.762,trail_reached,1023.1
+tourist,1.5,230.8,87.7,143.2,1.633,2.633,trail_reached,1023.1
+tourist,2.0,307.8,88.0,219.8,2.498,3.498,trail_reached,1023.0
+tourist,2.5,384.8,88.3,296.4,3.357,4.357,trail_reached,1023.1
+tourist,3.0,461.7,88.6,373.1,4.208,5.208,trail_reached,1023.0
+tourist,3.5,538.6,89.0,449.6,5.051,6.051,trail_reached,1023.1
+tourist,4.0,615.6,89.4,526.2,5.888,6.888,trail_reached,1023.1
+rescue,1.0,153.9,114.5,39.4,0.344,1.344,trail_reached,1023.0
+rescue,1.5,230.8,114.9,116.0,1.01,2.01,trail_reached,1023.1
+rescue,2.0,307.8,115.2,192.6,1.672,2.672,trail_reached,1023.0
+rescue,2.5,384.8,115.6,269.2,2.329,3.329,trail_reached,1023.1
+rescue,3.0,461.7,115.9,345.8,2.982,3.982,trail_reached,1023.1
+rescue,3.5,538.6,116.3,422.3,3.631,4.631,trail_reached,1023.1
+rescue,4.0,615.6,116.6,499.0,4.279,5.279,trail_reached,1023.0

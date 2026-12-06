@@ -48,8 +48,12 @@ boundary case rather than a live risk.
 mass, comparing the joint optimum against two hierarchical solution orders; a
 cost–benefit model then converts the physical results into per-trip cost, benefit–
 cost ratio and fleet size under low, base and high cost scenarios. The results
-suggest that [TBD: headline deployment recommendation] and that device mass, not
-actuator power, is the binding design constraint for sightseeing use.
+show that the smallest specification in the allowed 1--4 kg range already suffices on
+the reference profile (a 1 kg cell leaves a 1.76x energy margin for tourists and
+1.34x for rescue teams), that the same state-aware policy is optimal at every battery
+mass so sequential and joint design coincide, and that device mass rather than
+actuator power is the binding constraint: a 4.5 kg frame plus battery costs 50--80 W
+of climbing power, comparable to the assistance it returns.
 
 **Keywords:** assistive exoskeleton; hiking energetics; fatigue dynamics; risk
 quantification; battery sizing; cost–benefit analysis
@@ -339,35 +343,75 @@ to a decision variable in Question 4, alongside the assist policy and the batter
 ### 7.1 Definitions
 
 ```
-R1: E = 0 before the target elevation;  indicator σ1 = E_left / E_used
-    passive overload ratio  κ(m_x + m_b) / (M + L)                        (14)
-R2: ΔP_impact = c_g P_mech (δ / δ_ref),  δ_ref = 0.10                    (15)
-R3: τ_net = k_tau (M + L) sinθ (1 + 0.3 f_s)(1 − s_tau u),  flag if > 120 (16)
+R1: depletion event (E = 0 before the target elevation)
+    energy margin  E_left / E_used      passive overload  kappa(m_x+m_b)/(M+L)   (14)
+R2: threshold event  delta_phi > delta_crit (= d_ref = 0.10)
+    severity  u_bar (mean assist level while walking)                             (15)
+R3: tau_net = (M+L)[k0 + k1 sin(theta) + k2 f_s](1 - s_tau u),  flag if > 120     (16)
+    k0 = 0.5 (literature), k1 = 0.8 (assumption, [0.4, 1.5]), k2 = 0.66 (derived)
 ```
 
-Each indicator is mapped to [0,1] with a documented, monotone transformation before
-weighting; the three are never summed in their native units.
+Knee joint, peak value, quasi-static (frozen by the modelling lead). The 120 N·m
+limit is used only as a comparison threshold: no coefficient was ever back-fitted to
+it. Each indicator is mapped to [0,1] with a documented, monotone transformation
+before weighting; the three are never summed in their native units.
 
 ### 7.2 Dominant risk under the two scenarios
 
-All entries are placeholder values from the reference implementation `[P]`.
+| Quantity | Tourist (65 kg, 2 kg) | Rescue (75 kg, 18 kg) |
+|---|---|---|
+| Peak knee torque | 69.3 N·m (0.58× limit) | 96.2 N·m (0.80× limit) |
+| P(torque > 120 N·m) over parameter uncertainty | 0.000 | 0.105 [0.070, 0.155] |
+| Passive overload ratio after failure | 6.3% | 4.5% |
+| Energy margin at 2 kg / at 1 kg | 2.50× / 1.76× | 1.67× / 1.34× |
 
-| Scenario | Energy margin | R2 event (δ=0.08) | Peak τ_net | Monte-Carlo dominant risk |
+Two results are worth separating, because they behave differently.
+
+**Joint torque is the discriminating hazard.** Under the reference design neither group
+crosses 120 N·m, but the rescue worker sits at 0.80 of the limit, and once parameter
+uncertainty is sampled the probability of crossing it is 10.5% (95% CI 7.0–15.5%),
+against 0.0% for the tourist. The governing parameters are the load-to-body-mass
+ratio, the slope gain `k1` and the torque-sharing fraction `s_tau` (Section 7.3).
+
+**Depletion is a sizing boundary, not an operating risk.** No run in the specified
+1–4 kg battery range depleted. The smallest cell (1 kg, 153.9 Wh usable) still covers
+1.34× (rescue) to 1.76× (tourist) of the energy this profile actually consumes, so
+depletion appears only if the energy demand per trip grows beyond that factor — a
+longer route, a colder battery, or a detour. We therefore report R1 as the *minimum
+safe battery specification* rather than as a realised probability, and the passive
+overload ratio (4.5–6.3%) as the consequence if the boundary is crossed.
+
+**Gait mismatch is assumption-driven.** `P(delta_phi > delta_crit)` under a uniform
+phase-error assumption equals `(0.20 − delta_crit)/0.18`, i.e. 0.556 at the nominal
+threshold. This number describes how uncertain we are about phase error, not how often
+a real device misfires, and we say so explicitly in Section 7.3 rather than quoting it
+as a device failure rate.
+
+### 7.3 Uncertainty and sensitivity
+
+Monte Carlo: ten parameters (delta_phi, c_r, k1, s_tau, chi, alpha_g, eta_m, kappa,
+beta_F, eta_g) sampled uniformly over their admissible ranges, 200 runs per case,
+fixed seed; probabilities carry Wilson intervals.
+
+| Case | P(R1) | P(R2) | P(R3) | Summit rate |
 |---|---|---|---|---|
-| Tourist (65 kg, 2 kg) | 2.50 | 0 (δ < δ_crit) | 69.3 N·m (0.58× limit) | R2 (P=0.63), R3 (P=0.00) |
-| Rescue (75 kg, 18 kg) | 1.67 | 0 (δ < δ_crit) | 96.2 N·m (0.80× limit) | R2 (P=0.63), R3 (P=0.105) |
+| Tourist, 1 kg | 0.000 [0, 0.019] | 0.630 | 0.000 | 1.00 |
+| Tourist, 2 kg | 0.000 [0, 0.019] | 0.630 | 0.000 | 1.00 |
+| Rescue, 2 kg | 0.000 [0, 0.019] | 0.630 | 0.105 [0.070, 0.155] | 1.00 |
 
-The reversal is structural rather than incidental: the tourist's constraint scales
-with battery mass and assist power, the rescue worker's with carried mass and slope,
-and the 18 kg load raises `τ_net` past the safety limit before fatigue or charge
-become critical. The parameters that decide the *switch* are therefore (i) the
-load-to-body-mass ratio, (ii) the assist derating `s_tau`, and (iii) the battery mass.
+Morris screening on ten parameters, three outputs (extended profile so that H* is not
+truncated by the summit):
 
-### 7.3 Monte Carlo and sensitivity
+| Output | Rank 1 | Rank 2 | Rank 3 |
+|---|---|---|---|
+| Maximum elevation H* | c_r, mu* = 784 m | beta_F, 158 | c_s, 150 |
+| Energy used | alpha_g, 138 Wh | c_r, 66 | eta_m, 32 |
+| Peak knee torque | k1, 24.4 N·m | s_tau, 17.6 | alpha_g, 16.0 |
 
-[TBD 12/04] Distributions for initial fitness, capacity derating, efficiency, phase
-error; 10 000 runs with a fixed seed; report P(R1), P(R3) and Sobol first-order
-indices for the switch.
+The three rankings do not overlap: reach is governed by the recovery rate, charge by
+the assisted share, torque by the slope gain and the sharing fraction. A single lever
+therefore cannot serve all three objectives — the formal reason for the
+multi-objective treatment in Section 8.
 
 ---
 
@@ -388,9 +432,32 @@ maximising assistance.
 
 ### 8.2 Joint versus hierarchical optimisation
 
-[TBD 12/05] Grid over `m_b × (θ_on, θ_full, u_max, F_soft, SoC_soft)`; report the
-joint optimum, the outer-battery/inner-policy optimum and the policy-first optimum,
-with the objective gap between them.
+We evaluate every pair in a 7 × 6 grid (battery mass 1.0–4.0 kg in 0.5 kg steps; six
+policies spanning state-aware, slope-threshold and constant families) and compare the
+joint optimum with two sequential orders: battery-first (size the cell for a nominal
+policy, then tune the policy) and policy-first (fix the policy at a nominal battery,
+then size the cell).
+
+| Scenario | Joint optimum | Hierarchical, battery first | Hierarchical, policy first | Gap |
+|---|---|---|---|---|
+| Tourist | m_b = 1.0 kg, theta_on = 10°, u_max = 0.60, J = 0.6675 | identical | identical | 0 / 0 |
+| Rescue | m_b = 1.0 kg, theta_on = 10°, u_max = 0.60, J = 0.6637 | identical | identical | 0 / 0 |
+
+The gap is zero, and not because the grid is too coarse: slicing the grid by battery
+mass shows that **the optimal policy is the same at every battery mass**, while the
+objective decreases monotonically in mass.
+
+| m_b (kg) | 1.0 | 2.0 | 3.0 | 4.0 |
+|---|---|---|---|---|
+| Best J, tourist | 0.6675 | 0.6658 | 0.6642 | 0.6626 |
+| Best J, rescue | 0.6638 | 0.6580 | 0.6565 | 0.6549 |
+
+The two decision dimensions therefore decouple: the policy optimum is
+mass-independent, and the mass optimum sits on the boundary. Sequential design is
+exactly optimal under these two structural conditions, and the usual engineering
+practice of fixing the control law first is safe here. The conclusion is conditional,
+not universal: raise the risk weight, or add an endurance constraint that bites, and
+the coupling returns — which is the case practitioners should watch for.
 
 ### 8.3 Cost–benefit
 
@@ -406,9 +473,25 @@ assumption (A10).
 
 ### 8.4 Deployment recommendation
 
-[TBD 12/05] Model selection (sightseeing vs rescue), fleet size, battery rotation and
-maintenance interval, with the sensitivity of each recommendation to the cost
-scenario.
+Under the base cost scenario one device costs 6.08 CNY per serviced trip and returns a
+benefit--cost ratio of 6.58 on rental revenue alone; a 50-device fleet costs 365 k CNY
+per year against 2.40 M CNY of revenue, a payback of about 0.2 years. The decision is
+therefore not capital-limited but safety- and logistics-limited. Concretely:
+
+* **Sightseeing:** 1.0 kg battery with the state-aware policy (theta_on = 10 deg,
+  u_max = 0.60). It reaches the summit with a 1.76x energy margin, holds peak knee
+  torque at 0.58 of the limit, and minimises mass on the user's back.
+* **Rescue:** the same policy with a 2.0 kg battery, trading 0.3 kg of mass for a
+  2.67x energy margin, because a sortie must not end on a dead battery while sitting
+  at 0.80 of the torque limit.
+* **Fleet and maintenance:** one spare battery per device, swap interval set by the
+  energy margin rather than a fixed schedule; at four trips per device-day the
+  marginal cost of a larger cell is about 0.03 CNY per trip per 0.5 kg, far below the
+  cost of a failed sortie.
+
+All monetary inputs are scenario assumptions (low / base / high), not market
+quotations. The benefit--cost ratio moves from 8.33 to 4.18 across the three
+scenarios and changes none of the recommendations above.
 
 ---
 
@@ -495,10 +578,20 @@ See `paper/references.bib`. Citation style: numbered, in order of appearance.
 *(excluded from the 25-page limit; must state the tools, the tasks they performed and
 the extent of human verification)*
 
-[TBD 12/06] Example structure: which AI tools were used; for what (language editing,
-code scaffolding, literature search assistance); which outputs were verified by team
-members against primary sources; and an explicit statement that all model equations,
-parameter values and numerical results were produced and checked by the team.
+*Draft for team confirmation — must be checked and signed by all members, because it
+declares our own conduct.*
+
+AI tools were used in this work. Specifically, a large-language-model assistant
+(WorkBuddy) was used to (i) scaffold the Python project, implement the numerical
+scheme and the plotting code, and generate the result tables and figures from the
+parameters and equations fixed by the modelling lead; (ii) draft documentation and
+parts of the manuscript text. The mathematical model, its equations, the parameter
+values and their literature sources were decided and frozen by the modelling lead
+before implementation and were not generated by the AI; every reported number is
+produced by the code in the supporting material and can be regenerated from a fixed
+random seed. All references were verified against primary sources by team members.
+The team reviewed and edited all AI-assisted text and takes full responsibility for
+the content of this report.
 
 ---
 

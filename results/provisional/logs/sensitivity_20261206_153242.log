@@ -1,0 +1,7 @@
+15:32:42 | run sensitivity @ 20261206_153242
+15:32:42 |   python: 3.13.14
+15:32:42 |   numpy: 2.5.5
+15:32:42 |   platform: Windows-11-10.0.22631-SP0
+15:32:42 |   git: 2e1714a
+15:32:42 |   timestamp: 2026-12-06T15:32:42
+15:32:42 |   seed: see config/parameters.yaml: random_seed
