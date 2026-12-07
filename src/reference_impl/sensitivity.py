@@ -30,6 +30,7 @@ FACTORS = [
     ("p_assist_rated", "P_max"),
     ("knee_torque_slope", "k1"),
     ("exo_torque_share", "s_tau"),
+    ("mismatch_impact_coeff", "c_imp"),
 ]
 
 
@@ -40,8 +41,12 @@ def _scenario_outputs(overrides: Dict[str, float], base: Params,
     res = simulate_climb(
         float(user["m_body"]), float(user["load_kg"]), float(user["speed_mps"]),
         terrain, battery_mass=float(user["battery_mass_kg"]),
-        assist_policy=control.state_aware(),
+        assist_policy=control.with_torque_limit(
+            control.state_aware(), float(user["m_body"]), float(user["load_kg"]),
+            terrain, p,
+        ),
         rest_policy=dict(user["rest_policy"]), p=p, dt=dt, model=model,
+        phase_error=float(p("gait_phase_error")),
     )
     rep = risks.evaluate_risks(
         res, "sensitivity", m_body=float(user["m_body"]), load_kg=float(user["load_kg"]),

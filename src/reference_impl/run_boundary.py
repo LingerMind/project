@@ -7,7 +7,8 @@ import numpy as np
 from ..config import Config
 from ..io_utils import RunLog, set_log_dir, write_csv
 from ..terrain import TerrainProfile
-from . import control, dynamics, optimization
+from . import control, dynamics, optimization, risks
+from .param_proxy import PatchedParams
 from .paths import LOGS, TABLES, ensure_dirs
 
 POLICY_GRID: List[Dict[str, Any]] = [
@@ -130,6 +131,44 @@ def tmax_sweep(cfg: Config) -> List[Dict[str, Any]]:
     return rows
 
 
+def cimp_sensitivity(cfg: Config) -> List[Dict[str, Any]]:
+    p = cfg.params
+    terrain = TerrainProfile.from_csv("baseline")
+    user = cfg["user_scenarios"]["tourist"]
+    rows = []
+    for c_imp in (0.2, 0.35, 0.5, 0.65, 0.8):
+        for delta in (0.11, 0.13, 0.16):
+            pi = PatchedParams(p, {"mismatch_impact_coeff": c_imp,
+                                   "gait_phase_error": delta})
+            res = dynamics.simulate_climb(
+                float(user["m_body"]), float(user["load_kg"]), float(user["speed_mps"]),
+                terrain, battery_mass=float(user["battery_mass_kg"]),
+                assist_policy=control.with_torque_limit(
+                    control.state_aware(), float(user["m_body"]),
+                    float(user["load_kg"]), terrain, pi
+                ),
+                rest_policy=dict(user["rest_policy"]), p=pi, dt=2.0,
+                phase_error=delta,
+            )
+            rep = risks.evaluate_risks(
+                res, "tourist", m_body=float(user["m_body"]),
+                load_kg=float(user["load_kg"]),
+                battery_mass=float(user["battery_mass_kg"]),
+                phase_error=delta, p=pi,
+            )
+            rows.append({
+                "c_imp": c_imp,
+                "delta_phi": delta,
+                "stop_reason": res.stop_reason,
+                "time_min": round(res.stop_time / 60.0, 1),
+                "max_elevation_m": round(res.max_elevation, 1),
+                "mismatch_power_w": round(rep.r2_mismatch_power_w, 2),
+                "mismatch_energy_kj": round(rep.r2_mismatch_energy_kj, 2),
+                "metabolic_kj": round(res.metabolic_energy_kj, 1),
+            })
+    return rows
+
+
 def main() -> None:
     ensure_dirs()
     set_log_dir(LOGS)
@@ -157,6 +196,13 @@ def main() -> None:
             f"T_max {r['t_max_h']} h: stop={r['stop_reason']} at {r['stop_time_min']} min, "
             f"H={r['max_elevation_m']} m"
         )
+
+    ci = cimp_sensitivity(cfg)
+    write_csv(ci, TABLES / "q3_cimp_sensitivity.csv")
+    log.info(
+        f"c_imp sweep: {len(ci)} rows, max mismatch energy "
+        f"{max(r['mismatch_energy_kj'] for r in ci)} kJ"
+    )
 
     gaps = layering_gap(cfg)
     write_csv(gaps, TABLES / "q4_layering_gap.csv")

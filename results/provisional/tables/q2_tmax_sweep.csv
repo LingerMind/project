@@ -1,0 +1,6 @@
+﻿scenario,t_max_h,stop_reason,max_elevation_m,stop_time_min,battery_left_wh
+tourist,4.0,trail_reached,1023.0,189.6,219.8
+tourist,6.0,trail_reached,1023.0,189.6,219.8
+tourist,8.0,trail_reached,1023.0,189.6,219.8
+tourist,10.0,trail_reached,1023.0,189.6,219.8
+tourist,12.0,trail_reached,1023.0,189.6,219.8

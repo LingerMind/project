@@ -1,4 +1,4 @@
 ﻿solution,battery_mass_kg,policy,policy_params,objective,reached,time_min,energy_used_wh,risk_composite,cost_per_trip,gap_vs_joint
-joint,1.0,state_aware,"{'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}",0.66375,1.0,204.64,41.0,0.0,6.082,0.0
-hier_battery_first,1.0,state_aware,"{'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}",0.66375,1.0,204.64,41.0,0.0,6.082,0.0
-hier_policy_first,1.0,state_aware,"{'theta_on': 10.0, 'theta_full': 22.0, 'u_max': 0.6}",0.66375,1.0,204.64,41.0,0.0,6.082,0.0
+joint,1.0,state_aware,"{'theta_on': 8.0, 'theta_full': 20.0, 'u_max': 0.9}",0.64678,1.0,204.62,111.6,0.0,6.082,0.0
+hier_battery_first,1.0,state_aware,"{'theta_on': 8.0, 'theta_full': 20.0, 'u_max': 0.9}",0.64678,1.0,204.62,111.6,0.0,6.082,0.0
+hier_policy_first,1.0,state_aware,"{'theta_on': 8.0, 'theta_full': 20.0, 'u_max': 0.9}",0.64678,1.0,204.62,111.6,0.0,6.082,0.0

@@ -142,6 +142,56 @@ MC：P(R3) 观光 0、救援 10.5%[7.0,15.5]；P(R1) 三工况均为 0；P(R2) 0
 - 摘要结论与风险表述同步修正（删掉"主导风险反转"的错误说法）。
 - AI 使用说明写草案，待团队确认。
 
+## [1.2.0] — 2026-12-07（按《A类问题执行定案 V1》执行 A1–A8）
+
+### 依据
+《A类问题执行定案（最终版：B 改代码 + C 改论文）》V1，A 于 2026-12-07 拍板：A5 改回 [0.05,0.11]，A4 引入 c_imp，
+其余按推荐。按 A 的顺序执行：A4 → A5 → A2 → A3 → A1+A7 → A6/A8 → 补测试 → 重跑。
+
+### 公式层
+- **A4 相位失配进轨迹**：`metabolism.power_breakdown` 新增 `phase_error` 参数与
+  `ΔP_mis = c_imp·u·(δ/d_ref−1)·P_mech`（仅 δ>d_ref 且设备在身且 u>0）；`P_met` 加该项；
+  返回 dict 增 `P_mismatch`；`metabolic_power` 透传；`dynamics.simulate_climb` 增 `phase_error` 并把
+  `P_mismatch` 存成轨迹列；`monte_carlo` 把抽样 δ 传进仿真。`RiskReport` 增
+  `r2_mismatch_power_w` / `r2_mismatch_energy_kj`（R2 的能量后果）。
+- **A5 δ 区间**：`gait_phase_error` range `[0.02,0.20]` → `[0.05,0.11]`，与 source 的证据一致；
+  `used_in` 补 Q1/Q2。
+- **A2 扭矩守卫**：`torque_limit_assist` 语义从"上限"改为"下限 need"（基础力矩已 ≤ 限值时返回 0.0）；
+  `control.with_torque_limit` 由 `min(u, cap)` 改为 `max(u, need)`——力矩随助力上升而下降，
+  安全集是 `u ≥ u_need`。同时把守卫包到 `monte_carlo`、`run_boundary`、`run_baseline`，
+  消除了"MC 高估 R3"的口径不一致。
+- **A3 R3 合成量**：`s3 = clip((R3_exceedance − 0.8)/0.7, 0, 1)`（原为 >1 门控 + /1.5）；
+  事件概率仍用 `P(R3>1)`，连续指标仍报 `τ_peak/τ_lim`。
+- **A1 体能收益项**：`evaluate_candidate` 增加同候选的**无设备对照仿真**，输出
+  `metabolic_kj_no_device` / `metabolic_relief_kj`；目标函数加 `+ wB·ΔE_met/B_ref`
+  （`obj_w_benefit=0.20`、`obj_b_ref=5000 kJ`）。
+- **A6 T_max**：新增参数 `t_max_hours`（8 h，区间 4–12，运营窗口假设）；`simulate_climb` 改为
+  `t_max_h=None → p("t_max_hours")`；新增 `run_boundary.tmax_sweep` → `q2_tmax_sweep.csv`。
+- **A7 网格**：`POLICY_GRID` 改为 A 给定的 12 条（θ_on 3/6/8/10，u_max 0.30–0.90），
+  `run_boundary` 与 `run_q4` 同步；7 电池 × 12 策略 = 84 候选。
+- **A8 F0**：新增 `run_baseline.f0_sweep`（0/0.05/0.15 × 两场景）→ `q2_f0_sweep.csv`。
+
+### 连带修正
+- `sensitivity` 加入 `c_imp`（A 要求"必做敏感性"），并统一到 guard + phase_error 口径。
+- `run_q4` 的网格表增加 `metabolic_kj` / `metabolic_kj_no_device` / `metabolic_relief_kj` 三列。
+- 删除 `paper/references.bib` 中误标为 ACSM 方程的条目（该 DOI 实为 Browning 2013）。
+
+### 结果变化（重要）
+- **主导风险变成 A 预期的"游客 R2、救援 R3"**：P(R2)=0.205（解析 0.167 @ δ_crit=0.10）；
+  P(R3)=0（观光）/ **0.005（救援）**。后者比 v1.1.0 的 0.105 低一个量级，是 A2 修好后的必然结果——
+  守卫会把助力抬到 `u_need`，所以超限只发生在"满助力仍压不住"的抽样里，正确读法是**守卫饱和率**。
+- **Q4 最优**：观光 J=0.6675（1.0 kg，6°/0.30）、救援 J=0.6468（1.0 kg，8°/0.90）；两种分层顺序差额全为 0。
+- **发现一个需要 A 拍板的口径问题**：观光 J 最优 `u_max=0.30` 几乎不助力，代谢比不设备时**高 127.9 kJ**；
+  收益项 `0.20×ΔE/5000` 太小，压不过耗电项。临界值可算：**wB > 0.22 才会翻到"收益 > 0"的解**
+  （该解为 8°/0.75，ΔE=+31.1 kJ，189.6 min）。已写入 `docs/code_manual.md` §6.3 与
+  `docs/to_paper_writer.md` §6，**未擅自改权重**。
+- **T_max 4–12 h 全部不触发**（189.6 min 登顶）；**F0 只买时间**（观光 189.6/189.6/194.6 min，救援 199.6/204.6/209.6，全登顶）。
+- 无休息停止点 544.6 m / 73.9 min（带设备与助力、休息关闭）。
+
+### 校验
+参数 80 条（given 15 / literature 13 / derived 1 / assumption 36 / decision 9 / numerical 6）；
+测试 44 项（新增 A2/A3/A4 三条，A4 拆成两条），`pytest -q` 全通过；pyflakes 清零。
+
 ### 已知未决
 - O-1 负重每 kg 的坡度代价可能被 ACSM 系数高估（影响助力净收益 ±10–15%）
 - O-2 缺同款设备同坡度的助力—代谢实测数据（χ、α_g、P_max 的标定依据）

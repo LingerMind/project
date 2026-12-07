@@ -1,6 +1,9 @@
 # 山地景区助行外骨骼：性能评估与投放决策
 
-> **状态：模型 v1.0 已由 A 于 2026-12-05 签字定案，代码按《A→B 最终模型与参数交接说明》重写并全部通过校验。**
+> **状态：模型 v1.2 —— 在 A 的 v1.0 签字版之上，按《A类问题执行定案 V1》（2026-12-07）落地 A1–A8。**
+> 新增 c_imp 相位失配项（A4）、扭矩守卫改下限语义（A2）、R3 连续 margin 罚（A3）、
+> 目标加体能收益项（A1）、T_max 参数化与扫描（A6）、策略网格 12 个（A7）、F0 扫描（A8）、
+> δ 区间回到 [0.05,0.11]（A5）。
 > 数值仍在 `results/provisional/`（按交接说明 §0.4：A 未复核数值前不进论文）。
 > 代码说明书：[`docs/code_manual.md`](docs/code_manual.md)；给论文手的材料清单：[`docs/to_paper_writer.md`](docs/to_paper_writer.md)。
 
@@ -8,19 +11,20 @@
 
 三人团队 12/02—12/06 建模项目。本仓库同时承载**代码**、**参数主表**、**模型说明书**与**论文**。
 
-代码里不写注释、不写文档字符串（团队约定），**本文件第 3 节是全部函数的说明书**。建模公式与实现口径见 `docs/model_spec.md`（v1.0）。
+代码里不写注释、不写文档字符串（团队约定），**本文件第 3 节是全部函数的说明书**。建模公式与实现口径见 `docs/model_spec.md`（v1.2）。
 
 ---
 
 ## 1. 现在能跑什么
 
 ```bash
-python -m src.reference_impl.run_baseline     # Q1-Q3 全链路 + 成本预览 → results/provisional/（约 25 s）
-python -m src.reference_impl.run_q4           # Q4 联合 vs 分层优化 + 成本效益 → 含 Pareto 图（约 70 s）
-python -m src.reference_impl.monte_carlo      # Q3 风险概率（每场景 200 次，固定种子）（约 6 min）
+python -m src.reference_impl.run_baseline     # Q1-Q3 + F0 扫描 + 成本预览 → results/provisional/（约 30 s）
+python -m src.reference_impl.run_q4           # Q4 联合 vs 分层（84 候选，含无设备对照仿真）（约 5 min）
+python -m src.reference_impl.run_boundary      # R1 能量边界、R2 阈值曲线、分层差额、T_max 扫描（约 7 min）
+python -m src.reference_impl.monte_carlo      # Q3 风险概率（3 工况 × 200 次，固定种子）（约 7 min）
 python -m src.reference_impl.sensitivity      # Morris 全局敏感性（10 参数 × 3 输出）（约 4 min）
 python -m src.reference_impl.crosscheck       # 积分器对拍：RK4 vs scipy 自适应解（约 10 s）
-python -m pytest -q                           # 40 项校验（全部通过）
+python -m pytest -q                           # 44 项校验（全部通过）
 ```
 
 依赖分层：**主流程**只需 `numpy` + `matplotlib` + `pyyaml`（刻意避开重依赖，换机器零障碍）；
@@ -31,13 +35,13 @@ python -m pytest -q                           # 40 项校验（全部通过）
 ## 2. 目录
 
 ```
-config/parameters.yaml     参数主表（唯一事实来源，76 条，六类分栏，含单位/来源/区间）
+config/parameters.yaml     参数主表（唯一事实来源，80 条，六类分栏，含单位/来源/区间）
 config/scenarios.yaml      用户情景、助力模式、扫描网格
 data/terrain_scenarios_synthetic.csv 四条地形剖面（分段坡度 + 踢面高 + 台阶覆盖率）
 docs/code_manual.md        代码说明书（模块功能、接口、结论、复现方式）
 docs/to_paper_writer.md    交给论文手的材料清单与数值边界
 docs/pending_decisions.md  12/02 的待签清单（已由 A 的交接说明全部关闭，留作历史）
-docs/model_spec.md         模型说明书 v1.0（A 定案公式 ↔ 代码位置 ↔ 校验清单）
+docs/model_spec.md         模型说明书 v1.2（A 定案公式 ↔ 代码位置 ↔ 校验清单）
 docs/handoff_day1.md       12/02 交接单
 docs/figures/model_flow.svg 四问关系图（论文 Figure 1）
 paper/main.md              论文骨架（英文，§5–§8 已写出可用的正文）
@@ -296,8 +300,8 @@ B 为了让接口跑通自己填的一套物理与决策逻辑，**A 未签字**
 | Monte Carlo 风险概率 | ✅ 3 工况 × 200 次 | `q3_monte_carlo_summary.json` |
 | 全局敏感性 | ✅ 10 参数 × 3 输出 | `fig_sensitivity_morris.png` |
 | 数值对拍（RK4 vs scipy） | ✅ Δt ≤0.12 s、ΔH ≤0.005 m | `q2_integrator_crosscheck.csv` |
-| 自动校验 | ✅ 40 项全通过 | `pytest -q` |
-| 参数主表 | ✅ 76 条，六类分栏 | `parameter_master.csv` |
+| 自动校验 | ✅ 44 项全通过 | `pytest -q` |
+| 参数主表 | ✅ 80 条，六类分栏 | `parameter_master.csv` |
 
 待 A 回话的三点（影响论文写法）：R1 无量级、联合/分层差额为 0、P(R2) 由假设分布决定。详见 `docs/to_paper_writer.md` §6。
 
