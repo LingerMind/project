@@ -40,6 +40,11 @@ def evaluate_candidate(
         battery_mass=battery_mass, assist_policy=guarded,
         rest_policy=rest_policy, p=p, **sim_kwargs,
     )
+    res_no_device = dynamics.simulate_climb(
+        m_body, load_kg, v_command, terrain,
+        battery_mass=0.0, carrying_device=False, assist_level=0.0,
+        rest_policy=rest_policy, p=p, **sim_kwargs,
+    )
     report = risks.evaluate_risks(
         res, scenario, m_body=m_body, load_kg=load_kg,
         battery_mass=battery_mass, p=p,
@@ -55,6 +60,8 @@ def evaluate_candidate(
         "energy_used_wh": res.energy_used_wh,
         "soc_end": float(res.E[-1]),
         "metabolic_kj": res.metabolic_energy_kj,
+        "metabolic_kj_no_device": res_no_device.metabolic_energy_kj,
+        "metabolic_relief_kj": res_no_device.metabolic_energy_kj - res.metabolic_energy_kj,
         "stop_reason": res.stop_reason,
         "risk_composite": report.composite,
         "r3_exceedance": report.r3_exceedance,
@@ -72,6 +79,7 @@ def objective(metrics: Dict[str, Any], weights: Optional[Dict[str, float]] = Non
         "energy": p("obj_w_energy"),
         "risk": p("obj_w_risk"),
         "cost": p("obj_w_cost"),
+        "benefit": p("obj_w_benefit"),
     }
     if weights:
         w.update(weights)
@@ -81,6 +89,7 @@ def objective(metrics: Dict[str, Any], weights: Optional[Dict[str, float]] = Non
         - w["energy"] * metrics.get("energy_used_wh", 0.0) / p("obj_e_ref")
         - w["risk"] * metrics.get("risk_composite", 0.0)
         - w["cost"] * metrics.get("cost_per_trip", 0.0) / p("obj_c_ref")
+        + w["benefit"] * metrics.get("metabolic_relief_kj", 0.0) / p("obj_b_ref")
     )
 
 

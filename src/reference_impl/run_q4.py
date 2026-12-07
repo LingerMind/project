@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-import numpy as np
-
 from ..config import Config
 from ..io_utils import RunLog, set_log_dir, write_csv, write_json
 from ..terrain import TerrainProfile
@@ -11,10 +9,16 @@ from . import economics, optimization
 from .paths import FIGS, LOGS, TABLES, ensure_dirs
 
 POLICY_GRID: List[Dict[str, Any]] = [
-    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.90},
+    {"name": "state_aware", "theta_on": 3.0, "theta_full": 15.0, "u_max": 0.50},
+    {"name": "state_aware", "theta_on": 3.0, "theta_full": 15.0, "u_max": 0.75},
+    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.30},
+    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.50},
     {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.75},
-    {"name": "state_aware", "theta_on": 10.0, "theta_full": 22.0, "u_max": 0.90},
+    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.90},
+    {"name": "state_aware", "theta_on": 8.0, "theta_full": 20.0, "u_max": 0.75},
+    {"name": "state_aware", "theta_on": 8.0, "theta_full": 20.0, "u_max": 0.90},
     {"name": "state_aware", "theta_on": 10.0, "theta_full": 22.0, "u_max": 0.60},
+    {"name": "state_aware", "theta_on": 10.0, "theta_full": 22.0, "u_max": 0.90},
     {"name": "slope_threshold", "theta_on": 8.0, "u_max": 0.85},
     {"name": "constant", "level": 0.50},
 ]
@@ -96,7 +100,10 @@ def main() -> None:
 
         cost_sc = economics.scenarios_from_params(p)["base"]
         cost = economics.annual_cost(cost_sc, joint.battery_mass, p)
-        bcr = economics.benefit_cost_ratio(cost, cost_sc.revenue_per_trip, metabolic_relief_kj=0.0)
+        bcr = economics.benefit_cost_ratio(
+            cost, cost_sc.revenue_per_trip,
+            metabolic_relief_kj=joint.metrics.get("metabolic_relief_kj", 0.0),
+        )
         fleet = economics.fleet(
             50, cost, bcr, initial_investment_per_device=cost_sc.cost_exo_unit
             + joint.battery_mass * p("battery_energy_density") * cost_sc.cost_battery_per_wh,

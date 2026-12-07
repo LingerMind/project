@@ -11,10 +11,16 @@ from . import control, dynamics, optimization
 from .paths import LOGS, TABLES, ensure_dirs
 
 POLICY_GRID: List[Dict[str, Any]] = [
-    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.90},
+    {"name": "state_aware", "theta_on": 3.0, "theta_full": 15.0, "u_max": 0.50},
+    {"name": "state_aware", "theta_on": 3.0, "theta_full": 15.0, "u_max": 0.75},
+    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.30},
+    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.50},
     {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.75},
-    {"name": "state_aware", "theta_on": 10.0, "theta_full": 22.0, "u_max": 0.90},
+    {"name": "state_aware", "theta_on": 6.0, "theta_full": 18.0, "u_max": 0.90},
+    {"name": "state_aware", "theta_on": 8.0, "theta_full": 20.0, "u_max": 0.75},
+    {"name": "state_aware", "theta_on": 8.0, "theta_full": 20.0, "u_max": 0.90},
     {"name": "state_aware", "theta_on": 10.0, "theta_full": 22.0, "u_max": 0.60},
+    {"name": "state_aware", "theta_on": 10.0, "theta_full": 22.0, "u_max": 0.90},
     {"name": "slope_threshold", "theta_on": 8.0, "u_max": 0.85},
     {"name": "constant", "level": 0.50},
 ]
@@ -31,7 +37,10 @@ def r1_boundary(cfg: Config) -> List[Dict[str, Any]]:
         for m_b in MASSES:
             res = dynamics.simulate_climb(
                 float(user["m_body"]), float(user["load_kg"]), float(user["speed_mps"]),
-                terrain, battery_mass=m_b, assist_policy=control.state_aware(),
+                terrain, battery_mass=m_b,
+                assist_policy=control.with_torque_limit(
+                    control.state_aware(), float(user["m_body"]), float(user["load_kg"]), terrain, p
+                ),
                 rest_policy=dict(user["rest_policy"]), p=p, dt=2.0,
             )
             used = res.energy_used_wh
@@ -96,6 +105,31 @@ def layering_gap(cfg: Config) -> List[Dict[str, Any]]:
     return out
 
 
+def tmax_sweep(cfg: Config) -> List[Dict[str, Any]]:
+    p = cfg.params
+    terrain = TerrainProfile.from_csv("baseline")
+    user = cfg["user_scenarios"]["tourist"]
+    rows = []
+    for t_max in (4.0, 6.0, 8.0, 10.0, 12.0):
+        res = dynamics.simulate_climb(
+            float(user["m_body"]), float(user["load_kg"]), float(user["speed_mps"]),
+            terrain, battery_mass=float(user["battery_mass_kg"]),
+            assist_policy=control.with_torque_limit(
+                control.state_aware(), float(user["m_body"]), float(user["load_kg"]), terrain, p
+            ),
+            rest_policy=dict(user["rest_policy"]), p=p, dt=2.0, t_max_h=t_max,
+        )
+        rows.append({
+            "scenario": "tourist",
+            "t_max_h": t_max,
+            "stop_reason": res.stop_reason,
+            "max_elevation_m": round(res.max_elevation, 1),
+            "stop_time_min": round(res.stop_time / 60.0, 1),
+            "battery_left_wh": round(float(res.E[-1]), 1),
+        })
+    return rows
+
+
 def main() -> None:
     ensure_dirs()
     set_log_dir(LOGS)
@@ -115,6 +149,14 @@ def main() -> None:
     write_csv(r2, TABLES / "q3_r2_threshold_curve.csv")
     log.info(f"R2 curve: {len(r2)} points, P at 0.10 = "
              f"{[x['p_mismatch_uniform'] for x in r2 if abs(x['delta_crit'] - 0.10) < 1e-9]}")
+
+    tm = tmax_sweep(cfg)
+    write_csv(tm, TABLES / "q2_tmax_sweep.csv")
+    for r in tm:
+        log.info(
+            f"T_max {r['t_max_h']} h: stop={r['stop_reason']} at {r['stop_time_min']} min, "
+            f"H={r['max_elevation_m']} m"
+        )
 
     gaps = layering_gap(cfg)
     write_csv(gaps, TABLES / "q4_layering_gap.csv")

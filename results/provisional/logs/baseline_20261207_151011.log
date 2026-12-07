@@ -1,0 +1,28 @@
+15:10:11 | run baseline @ 20261207_151011
+15:10:11 |   python: 3.13.14
+15:10:11 |   numpy: 2.5.5
+15:10:11 |   platform: Windows-11-10.0.22631-SP0
+15:10:11 |   git: 11cc166
+15:10:11 |   timestamp: 2026-12-07T15:10:11
+15:10:11 |   seed: see config/parameters.yaml: random_seed
+15:10:11 | parameter version 1.0.0
+15:10:12 | terrain: 21 segments over 4 profiles
+15:10:12 | Q1 sweep: 426 rows -> tables/q1_power_sweep.csv
+15:10:12 | Q1 cross-check: 39 rows -> tables/q1_model_crosscheck.csv
+15:10:13 | Q1 figures written (3 files)
+15:10:13 | baseline: length 4000 m, gain 1023.2 m
+15:10:14 | Q2 tourist: stop=trail_reached at 189.6 min, H=1023.2/1023 m, E_left=219.8 Wh, F_end=0.592
+15:10:15 | Q3 tourist: R1 depleted=0 margin=2.50 R2 event=0 sev=0.58 R3 peak=69.2 Nm (0.58x limit)
+15:10:16 | Q2 rescue: stop=trail_reached at 204.6 min, H=1023.2/1023 m, E_left=192.5 Wh, F_end=0.517
+15:10:17 | Q3 rescue: R1 depleted=0 margin=1.67 R2 event=0 sev=0.58 R3 peak=96.2 Nm (0.80x limit)
+15:10:28 | Q2 battery sweep written
+15:10:33 | F0 tourist F0=0.0: stop=trail_reached at 189.6 min, H=1023.2 m, F_end=0.531
+15:10:33 | F0 tourist F0=0.05: stop=trail_reached at 189.6 min, H=1023.2 m, F_end=0.592
+15:10:33 | F0 tourist F0=0.15: stop=trail_reached at 194.6 min, H=1023.1 m, F_end=0.59
+15:10:33 | F0 rescue F0=0.0: stop=trail_reached at 199.6 min, H=1023.2 m, F_end=0.576
+15:10:33 | F0 rescue F0=0.05: stop=trail_reached at 204.6 min, H=1023.2 m, F_end=0.517
+15:10:33 | F0 rescue F0=0.15: stop=trail_reached at 209.6 min, H=1023.1 m, F_end=0.515
+15:10:33 | Q4 cost preview [low]: CNY 4.80/trip, BCR(revenue only)=8.33
+15:10:33 | Q4 cost preview [base]: CNY 6.14/trip, BCR(revenue only)=6.51
+15:10:33 | Q4 cost preview [high]: CNY 9.57/trip, BCR(revenue only)=4.18
+15:10:33 | baseline summary -> tables/baseline_summary.json

@@ -80,11 +80,15 @@ def run_monte_carlo(
     for i in range(n):
         ovr = {ID_MAP[k]: float(draws[k][i]) for k in SAMPLED}
         pi = PatchedParams(p, ovr)
+        base_policy = control.with_torque_limit(
+            control.state_aware(), float(user["m_body"]), float(user["load_kg"]), terrain, pi
+        )
         res = dynamics.simulate_climb(
             float(user["m_body"]), float(user["load_kg"]), float(user["speed_mps"]),
             terrain, battery_mass=float(battery_mass or user["battery_mass_kg"]),
-            assist_policy=control.state_aware(),
+            assist_policy=base_policy,
             rest_policy=dict(user["rest_policy"]), p=pi, dt=dt,
+            phase_error=ovr["gait_phase_error"],
         )
         rep = risks.evaluate_risks(
             res, scenario, m_body=float(user["m_body"]), load_kg=float(user["load_kg"]),
@@ -96,6 +100,7 @@ def run_monte_carlo(
         rows.append({
             "run": i,
             "stop_reason": res.stop_reason,
+            "mismatch_energy_kj": round(rep.r2_mismatch_energy_kj, 3),
             "max_elevation_m": round(res.max_elevation, 2),
             "time_min": round(res.stop_time / 60.0, 2),
             "energy_used_wh": round(res.energy_used_wh, 1),
@@ -141,6 +146,7 @@ def run_monte_carlo(
         "mean_contribution": contrib,
         "dominant_risk": dominant,
         "mean_max_elevation_m": float(np.mean([r["max_elevation_m"] for r in rows])),
+        "mean_mismatch_energy_kj": float(np.mean([r["mismatch_energy_kj"] for r in rows])),
         "p05_max_elevation_m": float(np.percentile([r["max_elevation_m"] for r in rows], 5)),
         "p95_max_elevation_m": float(np.percentile([r["max_elevation_m"] for r in rows], 95)),
         "bounds": {k: [lo, hi] for k, (lo, hi) in zip(SAMPLED, bounds)},

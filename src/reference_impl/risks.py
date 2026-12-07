@@ -19,6 +19,8 @@ class RiskReport:
     r3_peak_torque_nm: float
     r3_exceedance: float
     composite: float = float("nan")
+    r2_mismatch_power_w: float = 0.0
+    r2_mismatch_energy_kj: float = 0.0
 
     def to_row(self) -> Dict[str, Any]:
         return {
@@ -30,6 +32,8 @@ class RiskReport:
             "r2_severity": round(self.r2_severity, 4),
             "r3_peak_torque_nm": round(self.r3_peak_torque_nm, 2),
             "r3_exceedance": round(self.r3_exceedance, 4),
+            "r2_mismatch_power_w": round(self.r2_mismatch_power_w, 2),
+            "r2_mismatch_energy_kj": round(self.r2_mismatch_energy_kj, 2),
             "composite": round(self.composite, 4) if self.composite == self.composite else "",
         }
 
@@ -59,7 +63,7 @@ def torque_limit_assist(theta_deg: float, m_body: float, load_kg: float,
     )
     base = m_tot * unit
     if base <= p("torque_limit"):
-        return 1.0
+        return 0.0
     with_assist = 1.0 - p("exo_torque_share")
     if m_tot * unit * with_assist > p("torque_limit"):
         return 1.0
@@ -98,6 +102,12 @@ def evaluate_risks(result, scenario: str, *, m_body: float, load_kg: float,
     ])
     peak = float(np.max(taus)) if len(taus) else 0.0
     exceed = peak / p("torque_limit")
+    p_mis = getattr(result, "P_mismatch", None)
+    if p_mis is not None and len(p_mis):
+        mis_power = float(np.mean(p_mis))
+        mis_energy = float(np.trapezoid(p_mis, result.t) / 1000.0)
+    else:
+        mis_power = mis_energy = 0.0
 
     return RiskReport(
         scenario=scenario,
@@ -108,13 +118,15 @@ def evaluate_risks(result, scenario: str, *, m_body: float, load_kg: float,
         r2_severity=severity,
         r3_peak_torque_nm=peak,
         r3_exceedance=float(exceed),
+        r2_mismatch_power_w=mis_power,
+        r2_mismatch_energy_kj=mis_energy,
     )
 
 
 def weighted_components(r: RiskReport, weights: Dict[str, float]) -> Dict[str, float]:
     s1 = 1.0 if r.r1_depleted else 0.0
     s2 = float(np.clip(r.r2_mismatch_event * r.r2_severity, 0.0, 1.0))
-    s3 = float(np.clip(r.r3_exceedance, 0.0, 1.5) / 1.5) if r.r3_exceedance > 1.0 else 0.0
+    s3 = float(np.clip((r.r3_exceedance - 0.8) / 0.7, 0.0, 1.0))
     tot = sum(weights.values()) or 1.0
     return {
         "R1": float(weights.get("R1", 0) * s1 / tot),

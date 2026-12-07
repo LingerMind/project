@@ -1,0 +1,7 @@
+﻿scenario,fatigue_0,stop_reason,max_elevation_m,stop_time_min,fatigue_end
+tourist,0.0,trail_reached,1023.2,189.6,0.531
+tourist,0.05,trail_reached,1023.2,189.6,0.592
+tourist,0.15,trail_reached,1023.1,194.6,0.59
+rescue,0.0,trail_reached,1023.2,199.6,0.576
+rescue,0.05,trail_reached,1023.2,204.6,0.517
+rescue,0.15,trail_reached,1023.1,209.6,0.515

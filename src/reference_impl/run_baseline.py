@@ -175,7 +175,7 @@ def q2_runs(cfg: Config, log: RunLog) -> Dict[str, Any]:
         v_cmd = float(user["speed_mps"])
         battery = float(user["battery_mass_kg"])
         rp = dict(user["rest_policy"])
-        policy = control.state_aware()
+        policy = control.with_torque_limit(control.state_aware(), m_body, load, terrain, p)
 
         res = dynamics.simulate_climb(
             m_body, load, v_cmd, terrain,
@@ -219,7 +219,11 @@ def q2_runs(cfg: Config, log: RunLog) -> Dict[str, Any]:
     for mb in cfg["sweeps"]["battery_mass_kg"]:
         res = dynamics.simulate_climb(
             float(tourist["m_body"]), float(tourist["load_kg"]), float(tourist["speed_mps"]),
-            terrain, battery_mass=mb, assist_policy=control.state_aware(),
+            terrain, battery_mass=mb,
+            assist_policy=control.with_torque_limit(
+                control.state_aware(), float(tourist["m_body"]),
+                float(tourist["load_kg"]), terrain, p
+            ),
             rest_policy=dict(tourist["rest_policy"]), p=p,
         )
         sweep.append({
@@ -241,6 +245,39 @@ def q2_runs(cfg: Config, log: RunLog) -> Dict[str, Any]:
         "risks": risk_rows,
         "battery_sweep": sweep,
     }
+
+
+def q2_f0_sweep(cfg: Config, log: RunLog) -> List[Dict[str, Any]]:
+    p = cfg.params
+    terrain = TerrainProfile.from_csv("baseline")
+    rows = []
+    for key, user in cfg["user_scenarios"].items():
+        for f0 in (0.0, 0.05, 0.15):
+            res = dynamics.simulate_climb(
+                float(user["m_body"]), float(user["load_kg"]), float(user["speed_mps"]),
+                terrain, battery_mass=float(user["battery_mass_kg"]),
+                assist_policy=control.with_torque_limit(
+                    control.state_aware(), float(user["m_body"]),
+                    float(user["load_kg"]), terrain, p
+                ),
+                rest_policy=dict(user["rest_policy"]), p=p,
+                fatigue_0=f0, stop_on_depletion=False,
+            )
+            rows.append({
+                "scenario": key,
+                "fatigue_0": f0,
+                "stop_reason": res.stop_reason,
+                "max_elevation_m": round(res.max_elevation, 1),
+                "stop_time_min": round(res.stop_time / 60.0, 1),
+                "fatigue_end": round(float(res.F[-1]), 3),
+            })
+    write_csv(rows, TABLES / "q2_f0_sweep.csv")
+    for r in rows:
+        log.info(
+            f"F0 {r['scenario']} F0={r['fatigue_0']}: stop={r['stop_reason']} at "
+            f"{r['stop_time_min']} min, H={r['max_elevation_m']} m, F_end={r['fatigue_end']}"
+        )
+    return rows
 
 
 def q4_cost_preview(cfg: Config, log: RunLog) -> Dict[str, Any]:
@@ -279,9 +316,11 @@ def main() -> None:
     q1_crosscheck(cfg, log)
     q1_figures(cfg, log)
     q2 = q2_runs(cfg, log)
+    f0 = q2_f0_sweep(cfg, log)
     q4 = q4_cost_preview(cfg, log)
 
-    summary = {"parameter_version": cfg.version, "q2": q2, "q4_cost_preview": q4}
+    summary = {"parameter_version": cfg.version, "q2": q2, "q2_f0_sweep": f0,
+               "q4_cost_preview": q4}
     write_json(summary, TABLES / "baseline_summary.json")
     log.info("baseline summary -> tables/baseline_summary.json")
     log.close()

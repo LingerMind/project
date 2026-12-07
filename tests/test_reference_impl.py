@@ -62,6 +62,23 @@ class TestMetabolismQ1(unittest.TestCase):
             self.assertLessEqual(bd["P_save"], cap + 1e-9)
             self.assertGreaterEqual(bd["P_met"], bd["P_rest"] - 1e-9)
 
+    def test_phase_mismatch_penalty_only_above_reference(self):
+        common = dict(carrying_device=True, battery_mass=2.0, assist_level=0.8, p=self.p)
+        base = met.power_breakdown(65.0, 2.0, 1.0, 20.0, phase_error=0.0, **common)
+        below = met.power_breakdown(65.0, 2.0, 1.0, 20.0, phase_error=0.10, **common)
+        above = met.power_breakdown(65.0, 2.0, 1.0, 20.0, phase_error=0.16, **common)
+        self.assertAlmostEqual(below["P_met"], base["P_met"], places=9)
+        self.assertEqual(below["P_mismatch"], 0.0)
+        self.assertGreater(above["P_met"], base["P_met"])
+        self.assertGreater(above["P_mismatch"], 0.0)
+        self.assertAlmostEqual(above["P_met"] - base["P_met"], above["P_mismatch"], places=6)
+
+    def test_phase_mismatch_needs_assistance(self):
+        off = met.power_breakdown(65.0, 2.0, 1.0, 20.0, phase_error=0.20,
+                                  carrying_device=True, battery_mass=2.0,
+                                  assist_level=0.0, p=self.p)
+        self.assertEqual(off["P_mismatch"], 0.0)
+
     def test_electrical_and_metabolic_saving_are_distinct(self):
         low = met.power_breakdown(65.0, 2.0, 1.0, 20.0, carrying_device=True,
                                   battery_mass=2.0, assist_level=0.4, p=self.p)
@@ -170,6 +187,20 @@ class TestRisksQ3(unittest.TestCase):
             * (1.0 - self.p("exo_torque_share") * u)
         self.assertAlmostEqual(tau, expected, places=6)
 
+    def test_r3_continuous_margin_penalty(self):
+        weights = {"R3": 1.0}
+        base = dict(scenario="t", r1_depleted=0.0, r1_energy_margin=2.0,
+                    r1_passive_overload=0.05, r2_mismatch_event=0.0, r2_severity=0.5,
+                    r3_peak_torque_nm=0.0)
+        at_limit = risks.RiskReport(r3_exceedance=1.0, **base)
+        at_08 = risks.RiskReport(r3_exceedance=0.8, **base)
+        at_15 = risks.RiskReport(r3_exceedance=1.5, **base)
+        s_limit = risks.weighted_components(at_limit, weights)["R3"]
+        self.assertGreater(s_limit, 0.0)
+        self.assertAlmostEqual(s_limit, (1.0 - 0.8) / 0.7, places=9)
+        self.assertAlmostEqual(risks.weighted_components(at_08, weights)["R3"], 0.0, places=9)
+        self.assertAlmostEqual(risks.weighted_components(at_15, weights)["R3"], 1.0, places=9)
+
     def test_torque_monotonicity(self):
         a = risks.joint_torque(10.0, 65.0, 2.0, 0.5, 0.5, self.p)
         self.assertLess(a, risks.joint_torque(20.0, 65.0, 2.0, 0.5, 0.5, self.p))
@@ -212,6 +243,18 @@ class TestControlAndOptimisationQ4(unittest.TestCase):
                     u = pol(theta, f, soc, 0.0)
                     self.assertGreaterEqual(u, 0.0)
                     self.assertLessEqual(u, 1.0)
+
+    def test_torque_guard_raises_to_need_never_lowers(self):
+        from src.reference_impl import control
+        terrain = TerrainProfile.from_csv("baseline")
+        guarded = control.with_torque_limit(control.constant(0.0), 75.0, 18.0, terrain, self.p)
+        steep = guarded(26.0, 0.9, 0.8, 2100.0)
+        self.assertGreater(steep, 0.0)
+        tau = risks.joint_torque(26.0, 75.0, 18.0, steep, 0.9, self.p)
+        self.assertLessEqual(tau, self.p("torque_limit") + 1e-6)
+        mild = control.with_torque_limit(control.constant(0.3), 65.0, 2.0, terrain, self.p)
+        for s in np.linspace(0.0, 100.0, 11):
+            self.assertGreaterEqual(mild(5.0, 0.0, 1.0, s), 0.3 - 1e-12)
 
     def test_torque_cap_respected(self):
         from src.reference_impl import control

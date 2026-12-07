@@ -34,6 +34,7 @@ class ClimbResult:
     theta: np.ndarray
     u: np.ndarray
     step_fraction: np.ndarray
+    P_mismatch: np.ndarray
     mode: List[str]
     stop_reason: str
     stop_time: float
@@ -72,6 +73,7 @@ class ClimbResult:
             ),
             "metabolic_energy_kj": self.metabolic_energy_kj,
             "mean_metabolic_power_w": self.average_power,
+            "mismatch_energy_kj": float(np.trapezoid(self.P_mismatch, self.t) / 1000.0),
             "n_events": len(self.events),
         }
         out.update({f"cfg_{k}": v for k, v in self.meta.items() if k != "E0"})
@@ -112,13 +114,15 @@ def simulate_climb(
     energy_0: Optional[float] = None,
     stop_on_depletion: bool = True,
     model: str = "acsm",
+    phase_error: float = 0.0,
     p: Optional[Params] = None,
     dt: Optional[float] = None,
-    t_max_h: float = 8.0,
+    t_max_h: Optional[float] = None,
     record_every: int = 10,
 ) -> ClimbResult:
     p = p or load_params()
     dt = dt if dt is not None else float(p("dt_integration"))
+    t_max_h = float(p("t_max_hours")) if t_max_h is None else float(t_max_h)
     policy = assist_policy or constant_assist(assist_level)
     rest_policy = rest_policy or {"mode": "none"}
     F0 = float(p("fatigue_initial") if fatigue_0 is None else fatigue_0)
@@ -160,7 +164,7 @@ def simulate_climb(
             fatigue=f, assist_level=u,
             step_height=seg.step_height, step_fraction=seg.step_fraction,
             battery_mass=battery_mass, carrying_device=carrying_device,
-            model=model, p=p,
+            model=model, phase_error=phase_error, p=p,
         )
         if mode_now == "rest" or battery_dead:
             bd["P_elec"] = 0.0
@@ -168,7 +172,7 @@ def simulate_climb(
             "t_s": t_now, "S_m": s, "H_m": h, "F": f, "E_wh": e,
             "P_met_w": bd["P_met"], "P_elec_w": bd["P_elec"],
             "v_mps": v, "theta_deg": seg.slope_deg, "u": u, "mode": mode_now,
-            "step_fraction": seg.step_fraction,
+            "step_fraction": seg.step_fraction, "P_mismatch_w": bd["P_mismatch"],
         }
 
     def deriv(t_now: float, y_now: np.ndarray, mode_now: str) -> np.ndarray:
@@ -274,6 +278,7 @@ def simulate_climb(
         t=col("t_s"), S=col("S_m"), H=col("H_m"), F=col("F"), E=col("E_wh"),
         P_met=col("P_met_w"), P_elec=col("P_elec_w"), v=col("v_mps"),
         theta=col("theta_deg"), u=col("u"), step_fraction=col("step_fraction"),
+        P_mismatch=col("P_mismatch_w"),
         mode=[row["mode"] for row in hist],
         stop_reason=stop_reason, stop_time=t,
         max_elevation=float(np.max(col("H_m"))),
@@ -284,5 +289,7 @@ def simulate_climb(
             "terrain": terrain.profile_id, "dt": dt,
             "terrain_total": total_len,
             "rest_mode": rest_policy.get("mode", "none"),
+            "phase_error": phase_error,
+            "t_max_h": t_max_h,
         },
     )

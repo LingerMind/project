@@ -574,8 +574,8 @@ parameters:
     unit: "-"
     type: assumption
     source: "IMU 步态识别延迟 60-120 ms, 步态周期 ~1.1 s -> 0.05-0.11; 基准 0.08"
-    range: [0.02, 0.20]
-    used_in: [Q3]
+    range: [0.05, 0.11]
+    used_in: [Q1, Q2, Q3]
 
   - id: gait_phase_reference
     symbol: d_ref
@@ -745,6 +745,46 @@ parameters:
     type: numerical
     source: "基准单次服务成本量级, 仅作归一化"
     range: [3.0, 30.0]
+    used_in: [Q4]
+
+  - id: mismatch_impact_coeff
+    symbol: c_imp
+    name_cn: 步态失配的代谢惩罚系数
+    value: 0.5
+    unit: "-"
+    type: assumption
+    source: "无直接文献(O-3缺口); 失配时人体额外耗能对抗错误时机助力, 标假设, 必做敏感性"
+    range: [0.2, 0.8]
+    used_in: [Q1, Q2, Q3]
+
+  - id: t_max_hours
+    symbol: T_max
+    name_cn: 单次攀登时间上限(运营窗口)
+    value: 8.0
+    unit: h
+    type: assumption
+    source: "景区单程运营窗口假设(含安全下撤余量), 非生理停止条件; 敏感性扫 4-12 h"
+    range: [4.0, 12.0]
+    used_in: [Q2, Q3]
+
+  - id: obj_w_benefit
+    symbol: wB
+    name_cn: 目标权重-使用者体能收益(代谢节省)
+    value: 0.20
+    unit: "-"
+    type: decision
+    source: "题目Q4要求权衡使用者体能收益; 相对 w_S=1.0 取 0.20"
+    range: [0.0, 0.5]
+    used_in: [Q4]
+
+  - id: obj_b_ref
+    symbol: B_ref
+    name_cn: 目标归一化-参考代谢节省
+    value: 5000.0
+    unit: kJ
+    type: numerical
+    source: "无设备全程代谢能耗量级, 仅作目标函数归一化"
+    range: [2000.0, 10000.0]
     used_in: [Q4]
 
   - id: dt_integration

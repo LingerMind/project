@@ -51,12 +51,12 @@ def with_torque_limit(policy: Callable[..., float], m_body: float, load_kg: floa
     def guarded(theta: float, f: float, soc: float, s: float) -> float:
         u = float(policy(theta, f, soc, s))
         key = id(terrain.at(s))
-        cap = cache.get(key)
-        if cap is None:
+        need = cache.get(key)
+        if need is None:
             seg = terrain.at(s)
-            cap = risks.torque_limit_assist(theta, m_body, load_kg, seg.step_fraction, p)
-            cache[key] = cap
-        return float(min(max(u, 0.0), cap, 1.0))
+            need = risks.torque_limit_assist(theta, m_body, load_kg, seg.step_fraction, p)
+            cache[key] = need
+        return float(max(u, need))
 
     return guarded
 

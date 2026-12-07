@@ -75,6 +75,7 @@ def power_breakdown(
     battery_mass: float = 0.0,
     carrying_device: bool = False,
     model: str = "acsm",
+    phase_error: float = 0.0,
     p: Optional[Params] = None,
 ) -> Dict[str, Any]:
     p = p or default_params()
@@ -113,6 +114,13 @@ def power_breakdown(
     elif carrying_device:
         p_elec = p("p_electronics_idle")
 
+    delta_p_mis = 0.0
+    if carrying_device and u > 0.0 and phase_error > p("gait_phase_reference"):
+        delta_p_mis = (
+            p("mismatch_impact_coeff") * u
+            * (phase_error / p("gait_phase_reference") - 1.0) * p_mech
+        )
+
     if carrying_device and m_dev > 0.0:
         p_met_noload = power_breakdown(
             m_body, load_kg, v_mps, theta_deg, fatigue=fatigue, assist_level=0.0,
@@ -124,12 +132,13 @@ def power_breakdown(
     device_cost = p_met - p_met_noload
 
     return {
-        "P_met": p_met - p_save,
+        "P_met": p_met - p_save + delta_p_mis,
         "P_rest": p_rest,
         "P_loco": p_loco,
         "P_mech": p_mech,
         "P_elec": p_elec,
         "P_save": p_save,
+        "P_mismatch": delta_p_mis,
         "device_cost": device_cost,
         "net_gain": p_save - device_cost,
         "m_move": m_move,
@@ -152,6 +161,7 @@ def metabolic_power(
     battery_mass: float = 0.0,
     carrying_device: bool = False,
     model: str = "acsm",
+    phase_error: float = 0.0,
     p: Optional[Params] = None,
 ) -> float:
     return power_breakdown(
@@ -159,7 +169,7 @@ def metabolic_power(
         fatigue=fatigue, assist_level=assist_level,
         step_height=step_height, step_fraction=step_fraction,
         battery_mass=battery_mass, carrying_device=carrying_device,
-        model=model, p=p,
+        model=model, phase_error=phase_error, p=p,
     )["P_met"]
 
 
